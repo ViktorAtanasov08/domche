@@ -1,0 +1,457 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>lepni.me Gästeseite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&family=Young+Serif&family=Nunito:wght@700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* Layout: one narrow phone column for the guest page; a Shopify-style editor panel docks right (desktop) or as a bottom sheet (phone).
+   Guest tokens can be overridden per sign by the host's theme; --ui-* tokens belong to the editor only and never change. */
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --ink:#1d1a17; --muted:#6b645c; --line:#e3dfd8;
+  --accent:#a97c2c; --accent-soft:#f3ead7; --wifi-bg:#4a2f1d; --wifi-ink:#f6eddc;
+  --btn-bg:#e2bd6c; --btn-ink:#2a1a0e; --radius-btn:10px; --radius-card:14px;
+  --ok:#2f7a4f; --alert:#b3261e;
+  --ui-bg:#ffffff; --ui-ink:#1c1c1e; --ui-muted:#6e6e73; --ui-line:#e2e2e6; --ui-soft:#f4f4f6; --ui-accent:#1c1c1e; --ui-accent-ink:#ffffff;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --ui-font:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15110e; --surface:#1f1915; --ink:#f1ece6; --muted:#a89e93; --line:#3a312a;
+  --accent:#d6ad5c; --accent-soft:#2e2517; --wifi-bg:#2a1d14; --wifi-ink:#f6eddc; --btn-bg:#e2bd6c; --btn-ink:#2a1a0e;
+  --ok:#6fc196; --alert:#f08a80;
+  --ui-bg:#1c1c1e; --ui-ink:#f2f2f4; --ui-muted:#a1a1a8; --ui-line:#34343a; --ui-soft:#26262a; --ui-accent:#f2f2f4; --ui-accent-ink:#1c1c1e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15110e; --surface:#1f1915; --ink:#f1ece6; --muted:#a89e93; --line:#3a312a;
+  --accent:#d6ad5c; --accent-soft:#2e2517; --wifi-bg:#2a1d14; --wifi-ink:#f6eddc; --btn-bg:#e2bd6c; --btn-ink:#2a1a0e;
+  --ok:#6fc196; --alert:#f08a80;
+  --ui-bg:#1c1c1e; --ui-ink:#f2f2f4; --ui-muted:#a1a1a8; --ui-line:#34343a; --ui-soft:#26262a; --ui-accent:#f2f2f4; --ui-accent-ink:#1c1c1e; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);transition:background-color .2s}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1rem;font-weight:700;font-family:var(--body)}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* demo strip */
+.demo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-block:10px;font-size:.8rem;color:var(--muted);border-bottom:1px dashed var(--line)}
+.demo-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--muted);padding:4px 12px;border-radius:999px;font-size:.8rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.open-ed{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.open-ed i{width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--accent),var(--btn-bg),var(--wifi-bg),var(--accent))}
+
+/* header */
+.banner{margin-top:16px;border-radius:var(--radius-card);height:150px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(100deg,rgba(255,255,255,.04) 0 3px,transparent 3px 11px),linear-gradient(160deg,#6d8fa3 0%,#9fb7c2 45%,#c9b48f 46%,#8a6a44 100%)}
+.banner span{position:absolute;left:12px;bottom:10px;font-size:.75rem;color:#fff;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px}
+.head{display:flex;gap:14px;align-items:center;padding-top:20px}
+.logo{flex:none;width:52px;height:52px;border-radius:12px;background:var(--wifi-bg);color:var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.3rem}
+.head h1{font-size:1.75rem;font-weight:700}
+.place{color:var(--muted);font-size:.95rem}
+.greet{margin-top:14px}
+.langs{margin-top:14px}
+
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding-block:12px;margin-top:8px;scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px;font-size:.88rem}
+
+section{padding-top:28px;display:grid;gap:14px;scroll-margin-top:60px}
+.label{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* buttons: one primary style the host controls */
+.pbtn{border:2px solid var(--btn-bg);background:var(--btn-bg);color:var(--btn-ink);border-radius:var(--radius-btn);font-weight:700}
+[data-btn="outline"] .pbtn{background:transparent;color:var(--btn-bg)}
+[data-btn="outline"] .wifi .pbtn{color:var(--btn-bg)}
+
+/* WLAN */
+.wifi{background:var(--wifi-bg);color:var(--wifi-ink);border-radius:calc(var(--radius-card) + 4px);padding:20px;display:grid;gap:16px}
+.wifi .label{color:color-mix(in srgb,var(--wifi-ink) 70%,transparent)}
+.wifi h2{color:var(--wifi-ink)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;background:color-mix(in srgb,var(--wifi-ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:12px;padding:10px 12px}
+.field div{min-width:0}
+.field .v{font-family:var(--mono);font-size:1.05rem;color:var(--wifi-ink);overflow-wrap:anywhere}
+.copy{flex:none;padding:8px 14px;font-size:.88rem}
+.copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.qrrow{display:flex;gap:16px;align-items:center}
+.qr{flex:none;background:#fff;padding:8px;border-radius:10px;width:128px;height:128px}
+.qr img,.qr canvas{width:112px!important;height:112px!important;display:block}
+.qrrow p{font-size:.88rem;color:color-mix(in srgb,var(--wifi-ink) 85%,transparent)}
+
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbtn{display:flex;flex-direction:column;gap:2px;text-decoration:none;padding:14px;border-radius:var(--radius-btn)}
+.cbtn small{font-size:.82rem;font-family:var(--mono);opacity:.85;font-weight:400}
+.cbtn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.cbtn.sec b{color:var(--ok)}
+
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{text-align:right;font-weight:700;min-width:0}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.time{background:var(--accent-soft);border-radius:var(--radius-card);padding:14px}
+.time b{display:block;font-family:var(--display);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.time span{color:var(--muted);font-size:.85rem}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;counter-increment:s}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.ph{margin-top:8px;aspect-ratio:16/9;max-width:100%;border-radius:10px;background:repeating-linear-gradient(45deg,var(--line) 0 8px,transparent 8px 16px);display:grid;place-items:center;color:var(--muted);font-size:.8rem}
+.reveal{border:1px dashed var(--accent);background:none;color:var(--ink);border-radius:8px;padding:2px 10px;font-family:var(--mono)}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:0 14px}
+details+details{margin-top:-4px}
+summary{list-style:none;padding:14px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:1.2rem;line-height:1}
+details[open] summary::after{content:"–"}
+details ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px}
+
+.waste{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bin{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--surface);display:grid;gap:4px}
+.bin i{display:block;width:22px;height:6px;border-radius:3px}
+.bin b{font-size:.95rem}
+.bin span{font-size:.85rem;color:var(--muted)}
+.rules{margin:0;padding-left:20px;display:grid;gap:6px}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sos div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--surface)}
+.sos b{display:block;font-family:var(--display);font-size:1.4rem;color:var(--alert)}
+.sos span{font-size:.78rem;color:var(--muted)}
+.tips{display:grid;gap:10px}
+.tip{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:14px}
+.tip .k{grid-row:span 2;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700;padding-top:3px;width:70px}
+.tip p{color:var(--muted);font-size:.92rem}
+
+form.fb{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:14px}
+textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:90px;resize:vertical}
+input[type=file]{font-size:.85rem;color:var(--muted);max-width:100%}
+.submit{padding:12px}
+.note{font-size:.88rem;color:var(--ok)}
+.upsell{border:1px dashed var(--line);border-radius:var(--radius-card);padding:16px;color:var(--muted);font-size:.9rem}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer b{color:var(--ink);font-family:var(--display)}
+
+/* ===== Editor panel (host side) ===== */
+.ed{position:fixed;z-index:20;background:var(--ui-bg);color:var(--ui-ink);font:14px/1.45 var(--ui-font);border:1px solid var(--ui-line);box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column}
+@media (min-width:900px){
+  .ed{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:360px;border-radius:14px}
+  body.editing .wrap{margin-right:max(400px,calc((100% - 560px)/2))}
+}
+@media (max-width:899px){
+  .ed{left:0;right:0;bottom:0;max-height:72vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  body.editing .wrap{padding-bottom:75vh}
+}
+.ed-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ui-line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ed-h b{font-size:15px}
+.ed-x{border:0;background:var(--ui-soft);color:var(--ui-ink);width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1}
+.ed-b{overflow-y:auto;padding:4px 16px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:4px}
+.ed-s{border-bottom:1px solid var(--ui-line);padding:14px 0;display:grid;gap:10px}
+.ed-s:last-child{border-bottom:0}
+.ed-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pre{border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-ink);border-radius:10px;padding:8px;display:grid;gap:6px;text-align:left;font-size:12.5px}
+.pre[aria-pressed="true"]{border-color:var(--ui-accent);box-shadow:0 0 0 1px var(--ui-accent)}
+.sw{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--ui-line)}
+.sw span{flex:1}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crow label{min-width:0}
+.cpick{display:flex;align-items:center;gap:8px;border:1px solid var(--ui-line);border-radius:8px;padding:3px 8px 3px 3px;background:var(--ui-soft)}
+.cpick input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;border-radius:6px;cursor:pointer}
+.cpick input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.cpick input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:6px}
+.cpick code{font:12px var(--mono);color:var(--ui-muted);width:62px}
+.warn{font-size:12.5px;color:#b45309;background:color-mix(in srgb,#f59e0b 14%,transparent);padding:6px 8px;border-radius:8px}
+.rng{display:grid;gap:4px}
+.rng div{display:flex;justify-content:space-between;color:var(--ui-muted);font-size:12.5px}
+.rng input{width:100%;accent-color:var(--ui-accent)}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-ink);border-radius:8px;padding:6px 10px;font-size:13px}
+.opt[aria-pressed="true"]{background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent)}
+.ed-f{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--ui-line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ed-f button{flex:1;border-radius:8px;padding:10px;font-weight:700;font-size:14px}
+.ed-reset{border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-ink)}
+.ed-save{border:0;background:var(--ui-accent);color:var(--ui-accent-ink)}
+.saved{font-size:12.5px;color:var(--ui-muted);text-align:center;padding:0 16px 10px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+  <div class="demo" aria-label="Demo">
+    <span>Prototyp · Beispieldaten</span>
+    <div class="demo-r">
+      <div class="seg" role="group" aria-label="Plan">
+        <button id="m-basic" data-mode="basic" aria-pressed="false">Basic</button>
+        <button id="m-pro" data-mode="pro" aria-pressed="true">Pro</button>
+      </div>
+      <button class="open-ed" id="open-ed" aria-expanded="false" aria-controls="ed"><i aria-hidden="true"></i>Оформление</button>
+    </div>
+  </div>
+  <main id="app"></main>
+</div>
+
+<aside class="ed" id="ed" hidden aria-label="Редактор на оформлението">
+  <div class="ed-h"><b>Оформление на страницата</b><button class="ed-x" id="ed-close" aria-label="Затвори">×</button></div>
+  <div class="ed-b" id="ed-body"></div>
+  <p class="saved" id="ed-saved" hidden>Запазено. В истинската система се записва за тази табелка.</p>
+  <div class="ed-f"><button class="ed-reset" id="ed-reset">Нулирай</button><button class="ed-save" id="ed-save">Запази</button></div>
+</aside>
+
+<script>
+/* ---------- guest content ---------- */
+const T = {
+de:{
+ name:"Ferienwohnung Seeblick", place:"Konstanz · Bodensee",
+ greet:"<b>Willkommen!</b> Hier findet ihr alles für euren Aufenthalt. Bei Fragen meldet euch jederzeit. – Anna",
+ photo:"Foto der Unterkunft",
+ nav:{wifi:"WLAN",arrive:"Anreise",appl:"Geräte",where:"Wo ist…",rules:"Hausregeln",tips:"Tipps",help:"Problem melden"},
+ wifiL:"Internet", wifiH:"WLAN verbinden", ssid:"Netzwerk", pass:"Passwort", copy:"Kopieren", copied:"Kopiert",
+ qr:"Kamera auf den Code richten – das Handy verbindet sich ohne Abtippen.",
+ contactL:"Gastgeberin", call:"Anrufen", wa:"WhatsApp",
+ arriveL:"Anreise & Abreise", arriveH:"Ankommen", in:"Check-in", out:"Check-out", inV:"ab 15:00", outV:"bis 10:00",
+ steps:[["Schlüsselbox links neben der Haustür.","Foto: Haustür mit Schlüsselbox"],["Code eingeben: ","",true],["2. OG, Wohnungstür rechts. Schlüssel beim Abreisen zurück in die Box.",""]],
+ show:"Code anzeigen", code:"4821",
+ park:"Parken", parkV:"Stellplatz Nr. 7 im Hof, Einfahrt Gartenstraße",
+ applL:"Bedienung", applH:"Geräte",
+ appl:[["Waschmaschine",["Programm „Baumwolle 40°“, dauert ca. 2 Std.","Waschmittel im Schrank unter der Spüle.","Tür erst 2 Min. nach Programmende öffnen."]],["Geschirrspüler",["Tabs liegen unter der Spüle.","Programm „Eco“ starten, Tür fest schließen."]],["Klimaanlage",["Fernbedienung in der Nachttischschublade.","22 °C reichen, Fenster dabei schließen."]],["Warmwasser",["Der Boiler braucht nach zwei Duschen ca. 20 Min."]],["Fernseher",["Taste „Input“ → HDMI 1 für Streaming.","Eigenes Konto nutzen und bei Abreise abmelden."]]],
+ whereL:"Notfall-Orte", whereH:"Wo ist…",
+ where:[["Sicherungskasten","Flur, hinter der Garderobe"],["Hauptwasserhahn","Bad, unter dem Waschbecken"],["Feuerlöscher","Küche, neben der Tür"],["Erste-Hilfe-Kasten","Bad, Spiegelschrank"]],
+ rulesL:"Zusammenleben", rulesH:"Hausregeln",
+ rules:["Ruhezeit 22:00–7:00 Uhr.","Rauchen nur auf dem Balkon.","Keine Partys oder zusätzliche Übernachtungsgäste.","Haustiere nur nach Absprache."],
+ wasteH:"Mülltrennung",
+ waste:[["#7a7a7a","Restmüll","graue Tonne im Hof"],["#8a5a2b","Bio","braune Tonne: Essensreste"],["#e3c12b","Gelber Sack","Verpackungen, Dosen"],["#2f6db3","Papier","blaue Tonne"],["#3d8f5a","Glas","Container an der Ecke, Mo–Sa 7–20 Uhr"]],
+ sosH:"Notrufnummern", sos:[["112","Feuerwehr & Rettung"],["110","Polizei"],["116 117","Ärztl. Bereitschaft"]],
+ tipsL:"Von Anna empfohlen", tipsH:"In der Nähe",
+ tips:[["Bäckerei","Bäckerei Hohenegger","3 Min. zu Fuß. Laugenbrezel ab 6:30 Uhr."],["Essen","Brauhaus Johann Albrecht","Eigenes Bier, Terrasse am Hafen."],["Baden","Strandbad Horn","15 Min. mit dem Rad, flacher Einstieg."],["Ausflug","Insel Mainau","Bus 4 ab Bahnhof, ca. 25 Min."]],
+ helpL:"Etwas stimmt nicht?", helpH:"Problem melden",
+ helpPh:"Was ist passiert? z. B. „Die Dusche wird nicht warm.“", photoAdd:"Foto hinzufügen (optional)", send:"An Anna senden",
+ sent:"Danke! Anna wurde benachrichtigt. (Demo: nichts wurde gesendet.)",
+ review:"Hat euch der Aufenthalt gefallen? Eine Bewertung hilft uns sehr.",
+ upsell:"Diese Seite nutzt den kostenlosen Basic-Plan.", sign:"Tafel-ID", powered:"Erstellt mit"
+},
+en:{
+ name:"Ferienwohnung Seeblick", place:"Konstanz · Lake Constance",
+ greet:"<b>Welcome!</b> Everything you need for your stay is right here. Message me any time. – Anna",
+ photo:"Photo of the apartment",
+ nav:{wifi:"Wi‑Fi",arrive:"Arrival",appl:"Appliances",where:"Where is…",rules:"House rules",tips:"Tips",help:"Report a problem"},
+ wifiL:"Internet", wifiH:"Connect to Wi‑Fi", ssid:"Network", pass:"Password", copy:"Copy", copied:"Copied",
+ qr:"Point your camera at the code and your phone joins without typing.",
+ contactL:"Your host", call:"Call", wa:"WhatsApp",
+ arriveL:"Arrival & departure", arriveH:"Getting in", in:"Check-in", out:"Check-out", inV:"from 15:00", outV:"by 10:00",
+ steps:[["Key box to the left of the front door.","Photo: front door with key box"],["Enter the code: ","",true],["2nd floor, door on the right. Put the key back in the box when you leave.",""]],
+ show:"Show code", code:"4821",
+ park:"Parking", parkV:"Space no. 7 in the courtyard, entrance on Gartenstraße",
+ applL:"How to use", applH:"Appliances",
+ appl:[["Washing machine",["Program “Cotton 40°”, takes about 2 hours.","Detergent is in the cupboard under the sink.","Wait 2 min after the program ends before opening."]],["Dishwasher",["Tablets are under the sink.","Start the “Eco” program and close the door firmly."]],["Air conditioning",["Remote is in the bedside drawer.","22 °C is plenty; keep windows closed."]],["Hot water",["The boiler needs about 20 min after two showers."]],["TV",["Press “Input” → HDMI 1 for streaming.","Use your own account and sign out when you leave."]]],
+ whereL:"Safety", whereH:"Where is…",
+ where:[["Fuse box","Hallway, behind the coat rack"],["Main water valve","Bathroom, under the sink"],["Fire extinguisher","Kitchen, next to the door"],["First aid kit","Bathroom, mirror cabinet"]],
+ rulesL:"Living together", rulesH:"House rules",
+ rules:["Quiet hours 22:00–7:00.","Smoking only on the balcony.","No parties or extra overnight guests.","Pets only by arrangement."],
+ wasteH:"Recycling",
+ waste:[["#7a7a7a","General waste","grey bin in the courtyard"],["#8a5a2b","Organic","brown bin: food scraps"],["#e3c12b","Yellow bag","packaging, cans"],["#2f6db3","Paper","blue bin"],["#3d8f5a","Glass","container at the corner, Mon–Sat 7–20"]],
+ sosH:"Emergency numbers", sos:[["112","Fire & ambulance"],["110","Police"],["116 117","On-call doctor"]],
+ tipsL:"Anna recommends", tipsH:"Nearby",
+ tips:[["Bakery","Bäckerei Hohenegger","3 min walk. Pretzels from 6:30."],["Food","Brauhaus Johann Albrecht","House-brewed beer, terrace by the harbour."],["Swim","Strandbad Horn","15 min by bike, shallow entry."],["Day trip","Mainau Island","Bus 4 from the station, about 25 min."]],
+ helpL:"Something wrong?", helpH:"Report a problem",
+ helpPh:"What happened? e.g. “The shower won't get hot.”", photoAdd:"Add a photo (optional)", send:"Send to Anna",
+ sent:"Thanks! Anna has been notified. (Demo: nothing was sent.)",
+ review:"Enjoyed your stay? A review helps us a lot.",
+ upsell:"This page uses the free Basic plan.", sign:"Sign ID", powered:"Made with"
+}};
+const HOST={phone:"+49 151 2345 6789", wa:"4915123456789", ssid:"Seeblick-Gast", pass:"Bodensee2026!", id:"K7Q2-9F"};
+let state={mode:"pro",lang:"de"};
+
+/* ---------- theme model (this is what the platform stores per sign) ---------- */
+const COLOR_FIELDS=[
+ ["Страница",[["bg","Фон"],["ink","Текст"],["muted","Второстепенен текст"],["surface","Карти"],["line","Линии и рамки"]]],
+ ["Акцент",[["accent","Акцентен цвят"],["accentSoft","Светъл акцент (часове)"]]],
+ ["WLAN карта",[["wifiBg","Фон на картата"],["wifiInk","Текст в картата"]]],
+ ["Бутони",[["btnBg","Цвят на бутона"],["btnInk","Текст на бутона"]]]
+];
+const VAR={bg:"--bg",ink:"--ink",muted:"--muted",surface:"--surface",line:"--line",accent:"--accent",accentSoft:"--accent-soft",wifiBg:"--wifi-bg",wifiInk:"--wifi-ink",btnBg:"--btn-bg",btnInk:"--btn-ink"};
+const FONTS={modern:['Модерен','"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif'],classic:['Класически','"Young Serif",Georgia,serif'],round:['Закръглен','"Nunito",ui-rounded,system-ui,sans-serif']};
+const PRESETS={
+ auto:{name:"Автоматично",auto:true,sw:["#f6f5f2","#4a2f1d","#e2bd6c","#15110e"]},
+ walnut:{name:"Орех и злато",c:{bg:"#f6f5f2",ink:"#1d1a17",muted:"#6b645c",surface:"#ffffff",line:"#e3dfd8",accent:"#a97c2c",accentSoft:"#f3ead7",wifiBg:"#4a2f1d",wifiInk:"#f6eddc",btnBg:"#e2bd6c",btnInk:"#2a1a0e"}},
+ minimal:{name:"Минимал",c:{bg:"#ffffff",ink:"#111111",muted:"#666666",surface:"#f6f6f5",line:"#e5e5e5",accent:"#111111",accentSoft:"#f0f0ef",wifiBg:"#111111",wifiInk:"#ffffff",btnBg:"#111111",btnInk:"#ffffff"}},
+ sea:{name:"Море",c:{bg:"#f2f7f9",ink:"#0f2a36",muted:"#557380",surface:"#ffffff",line:"#d6e4ea",accent:"#0e7c8c",accentSoft:"#dff0f2",wifiBg:"#0f4c5c",wifiInk:"#eaf6f8",btnBg:"#f2a541",btnInk:"#2b1a00"}},
+ olive:{name:"Маслина",c:{bg:"#f4f4ee",ink:"#22261c",muted:"#67705a",surface:"#ffffff",line:"#dfe2d4",accent:"#6b7d3a",accentSoft:"#e9eedb",wifiBg:"#3b4526",wifiInk:"#f1f3e6",btnBg:"#6b7d3a",btnInk:"#ffffff"}},
+ coral:{name:"Корал",c:{bg:"#fff7f4",ink:"#2b1714",muted:"#80605a",surface:"#ffffff",line:"#f0dcd5",accent:"#d9573a",accentSoft:"#fde6de",wifiBg:"#2b1714",wifiInk:"#fff1ec",btnBg:"#d9573a",btnInk:"#ffffff"}},
+ night:{name:"Нощ",c:{bg:"#121418",ink:"#eef0f3",muted:"#9aa1ad",surface:"#1b1e24",line:"#2c313a",accent:"#7aa2ff",accentSoft:"#1e2740",wifiBg:"#232a3d",wifiInk:"#eef0f3",btnBg:"#7aa2ff",btnInk:"#0b1020"}}
+};
+const DEFAULT_THEME={preset:"auto",colors:null,btnStyle:"filled",btnRadius:10,cardRadius:14,font:"modern"};
+let theme=load()||structuredClone(DEFAULT_THEME);
+
+function load(){try{const s=localStorage.getItem("lepni-theme");return s?JSON.parse(s):null}catch(_){return null}}
+function save(){try{localStorage.setItem("lepni-theme",JSON.stringify(theme))}catch(_){}}
+
+function currentColors(){
+  if(theme.colors) return theme.colors;
+  const cs=getComputedStyle(document.documentElement), o={};
+  for(const k in VAR){o[k]=toHex(cs.getPropertyValue(VAR[k]).trim())}
+  return o;
+}
+function toHex(v){if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase(); if(/^#[0-9a-f]{3}$/i.test(v))return "#"+[...v.slice(1)].map(c=>c+c).join("").toLowerCase(); return "#000000"}
+
+function applyTheme(){
+  const r=document.documentElement.style;
+  for(const k in VAR){ if(theme.colors) r.setProperty(VAR[k],theme.colors[k]); else r.removeProperty(VAR[k]); }
+  if(theme.colors){
+    const dark=lum(theme.colors.bg)<.25;
+    r.setProperty("color-scheme",dark?"dark":"light");
+  } else r.removeProperty("color-scheme");
+  r.setProperty("--radius-btn",theme.btnRadius+"px");
+  r.setProperty("--radius-card",theme.cardRadius+"px");
+  r.setProperty("--display",FONTS[theme.font][1]);
+  document.body.dataset.btn=theme.btnStyle;
+}
+
+/* WCAG contrast */
+function lum(hex){const n=parseInt(hex.slice(1),16);const ch=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*ch[0]+.7152*ch[1]+.0722*ch[2]}
+function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+
+function renderEditor(){
+  const c=currentColors();
+  let h=`<div class="ed-s"><div class="ed-t">Готови теми</div><div class="presets">`;
+  for(const [id,p] of Object.entries(PRESETS)){
+    const sw=p.auto?p.sw:[p.c.bg,p.c.wifiBg,p.c.btnBg,p.c.accent];
+    h+=`<button class="pre" id="pre-${id}" data-preset="${id}" aria-pressed="${theme.preset===id}"><span class="sw">${sw.map(x=>`<span style="background:${x}"></span>`).join("")}</span>${p.name}</button>`;
+  }
+  h+=`</div>${theme.preset==="auto"?'<p style="font-size:12.5px;color:var(--ui-muted)">„Автоматично“ следва светлия или тъмния режим на телефона на госта. Промяна на който и да е цвят създава собствена тема.</p>':''}</div>`;
+  for(const [title,fields] of COLOR_FIELDS){
+    h+=`<div class="ed-s"><div class="ed-t">${title}</div>`;
+    for(const [k,lab] of fields){
+      h+=`<div class="crow"><label for="col-${k}">${lab}</label><span class="cpick"><input type="color" id="col-${k}" data-col="${k}" value="${c[k]}"><code id="hex-${k}">${c[k]}</code></span></div>`;
+    }
+    if(title==="Бутони"){
+      h+=`<p class="warn" id="warn-btn" hidden></p>
+      <div class="crow"><span>Стил</span><span class="opts"><button class="opt" id="bs-filled" data-bs="filled" aria-pressed="${theme.btnStyle==='filled'}">Запълнен</button><button class="opt" id="bs-outline" data-bs="outline" aria-pressed="${theme.btnStyle==='outline'}">Контур</button></span></div>
+      <div class="rng"><div><label for="r-btn">Заобленост на бутоните</label><span id="rv-btn">${theme.btnRadius}px</span></div><input type="range" id="r-btn" min="0" max="28" value="${theme.btnRadius}"></div>`;
+    }
+    if(title==="WLAN карта") h+=`<p class="warn" id="warn-wifi" hidden></p>`;
+    if(title==="Страница") h+=`<p class="warn" id="warn-page" hidden></p>`;
+    h+=`</div>`;
+  }
+  h+=`<div class="ed-s"><div class="ed-t">Форми и шрифт</div>
+    <div class="rng"><div><label for="r-card">Заобленост на картите</label><span id="rv-card">${theme.cardRadius}px</span></div><input type="range" id="r-card" min="0" max="28" value="${theme.cardRadius}"></div>
+    <div class="crow"><span>Шрифт на заглавията</span></div>
+    <div class="opts">${Object.entries(FONTS).map(([id,f])=>`<button class="opt" id="font-${id}" data-font="${id}" aria-pressed="${theme.font===id}" style="font-family:${f[1].replace(/"/g,"'")}">${f[0]}</button>`).join("")}</div></div>`;
+  document.getElementById("ed-body").innerHTML=h;
+  checkContrast();
+}
+function checkContrast(){
+  const c=currentColors();
+  const w=(id,a,b,msg)=>{const el=document.getElementById(id);if(!el)return;const r=contrast(a,b);el.hidden=r>=4.5;el.textContent=`${msg} (контраст ${r.toFixed(1)}:1, препоръчително поне 4.5:1).`};
+  w("warn-btn",c.btnBg,theme.btnStyle==="outline"?c.bg:c.btnInk,theme.btnStyle==="outline"?"Бутонът трудно се вижда на фона":"Текстът на бутона трудно се чете");
+  w("warn-wifi",c.wifiBg,c.wifiInk,"Текстът в WLAN картата трудно се чете");
+  w("warn-page",c.bg,c.ink,"Текстът трудно се чете на този фон");
+}
+function setColor(k,v){
+  if(!theme.colors) theme.colors=currentColors();
+  theme.colors[k]=v; theme.preset="custom";
+  applyTheme();
+  document.getElementById("hex-"+k).textContent=v;
+  document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed","false"));
+  checkContrast();
+}
+
+/* ---------- guest page render ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const wifiEsc=s=>s.replace(/([\\;,:"])/g,"\\$1");
+
+function render(){
+  const t=T[state.lang], pro=state.mode==="pro";
+  document.documentElement.lang=state.lang;
+  let h="";
+  if(pro) h+=`<div class="banner" role="img" aria-label="${t.photo}"><span>${t.photo}</span></div>`;
+  h+=`<header class="head">${pro?'<div class="logo" aria-hidden="true">S</div>':''}<div><h1>${t.name}</h1><p class="place">${t.place}</p></div></header>`;
+  h+=`<p class="greet">${t.greet}</p>`;
+  if(pro) h+=`<div class="langs"><div class="seg" role="group" aria-label="Sprache / Language">
+     <button id="l-de" data-lang="de" aria-pressed="${state.lang==='de'}">Deutsch</button>
+     <button id="l-en" data-lang="en" aria-pressed="${state.lang==='en'}">English</button></div></div>`;
+  if(pro) h+=`<nav class="nav">${Object.entries(t.nav).map(([k,v])=>`<a href="#${k}">${v}</a>`).join("")}</nav>`;
+  h+=`<section id="wifi"><div class="wifi">
+    <div><div class="label">${t.wifiL}</div><h2>${t.wifiH}</h2></div>
+    <div class="field"><div><div class="label">${t.ssid}</div><div class="v" id="v-ssid">${esc(HOST.ssid)}</div></div><button class="copy pbtn" id="c-ssid" data-copy="ssid">${t.copy}</button></div>
+    <div class="field"><div><div class="label">${t.pass}</div><div class="v" id="v-pass">${esc(HOST.pass)}</div></div><button class="copy pbtn" id="c-pass" data-copy="pass">${t.copy}</button></div>
+    <div class="qrrow"><div class="qr" id="qr"></div><p>${t.qr}</p></div>
+  </div></section>`;
+  h+=`<section id="contact"><div class="label">${t.contactL}: Anna</div><div class="contact">
+    <a class="cbtn pbtn" href="tel:${HOST.phone.replace(/\s/g,'')}"><b>${t.call}</b><small>${HOST.phone}</small></a>
+    <a class="cbtn sec" href="https://wa.me/${HOST.wa}" target="_blank" rel="noopener"><b>${t.wa}</b><small>${HOST.phone}</small></a>
+  </div></section>`;
+  if(pro){
+    h+=`<section id="arrive"><div><div class="label">${t.arriveL}</div><h2>${t.arriveH}</h2></div>
+      <div class="times"><div class="time"><span>${t.in}</span><b>${t.inV}</b></div><div class="time"><span>${t.out}</span><b>${t.outV}</b></div></div>
+      <ol class="steps">${t.steps.map(s=>`<li><div>${s[0]}${s[2]?`<button class="reveal" id="reveal" aria-live="polite">${t.show}</button>`:""}${s[1]?`<div class="ph">${s[1]}</div>`:""}</div></li>`).join("")}</ol>
+      <div class="rows"><div class="row"><span>${t.park}</span><span>${t.parkV}</span></div></div></section>`;
+    h+=`<section id="appl"><div><div class="label">${t.applL}</div><h2>${t.applH}</h2></div>
+      ${t.appl.map(a=>`<details><summary>${a[0]}</summary><ul>${a[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</section>`;
+    h+=`<section id="where"><div><div class="label">${t.whereL}</div><h2>${t.whereH}</h2></div>
+      <div class="rows">${t.where.map(w=>`<div class="row"><span>${w[0]}</span><span>${w[1]}</span></div>`).join("")}</div></section>`;
+    h+=`<section id="rules"><div><div class="label">${t.rulesL}</div><h2>${t.rulesH}</h2></div>
+      <ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join("")}</ul>
+      <h3>${t.wasteH}</h3><div class="waste">${t.waste.map(w=>`<div class="bin"><i style="background:${w[0]}"></i><b>${w[1]}</b><span>${w[2]}</span></div>`).join("")}</div>
+      <h3>${t.sosH}</h3><div class="sos">${t.sos.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div></section>`;
+    h+=`<section id="tips"><div><div class="label">${t.tipsL}</div><h2>${t.tipsH}</h2></div>
+      <div class="tips">${t.tips.map(x=>`<div class="tip"><span class="k">${x[0]}</span><b>${x[1]}</b><p>${x[2]}</p></div>`).join("")}</div></section>`;
+    h+=`<section id="help"><div><div class="label">${t.helpL}</div><h2>${t.helpH}</h2></div>
+      <form class="fb" id="fb"><label for="fb-text" class="label">${t.helpH}</label>
+      <textarea id="fb-text" required placeholder="${esc(t.helpPh)}"></textarea>
+      <label for="fb-photo" class="label">${t.photoAdd}</label><input type="file" id="fb-photo" accept="image/*">
+      <button class="submit pbtn" type="submit">${t.send}</button><p class="note" id="fb-note" hidden>${t.sent}</p></form>
+      <p class="place">${t.review}</p></section>`;
+  } else {
+    h+=`<section><div class="upsell">${t.upsell}</div></section>`;
+  }
+  h+=`<footer><span>${t.sign}: ${HOST.id}</span><span>${t.powered} <b>lepni.me</b></span></footer>`;
+  document.getElementById("app").innerHTML=h;
+  const q=document.getElementById("qr");
+  if(window.QRCode){new QRCode(q,{text:`WIFI:T:WPA;S:${wifiEsc(HOST.ssid)};P:${wifiEsc(HOST.pass)};;`,width:224,height:224,colorDark:"#1d1a17",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});}
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===state.mode));
+}
+
+/* ---------- events ---------- */
+const ed=document.getElementById("ed"), openBtn=document.getElementById("open-ed");
+function toggleEditor(open){ed.hidden=!open;openBtn.setAttribute("aria-expanded",open);document.body.classList.toggle("editing",open);if(open)renderEditor();}
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("#open-ed")){toggleEditor(ed.hidden);return;}
+  if(e.target.closest("#ed-close")){toggleEditor(false);return;}
+  const p=e.target.closest("[data-preset]");
+  if(p){const id=p.dataset.preset;theme.preset=id;theme.colors=PRESETS[id].auto?null:{...PRESETS[id].c};applyTheme();renderEditor();return;}
+  const bs=e.target.closest("[data-bs]"); if(bs){theme.btnStyle=bs.dataset.bs;applyTheme();renderEditor();return;}
+  const f=e.target.closest("[data-font]"); if(f){theme.font=f.dataset.font;applyTheme();renderEditor();return;}
+  if(e.target.closest("#ed-reset")){theme=structuredClone(DEFAULT_THEME);applyTheme();renderEditor();save();return;}
+  if(e.target.closest("#ed-save")){save();const s=document.getElementById("ed-saved");s.hidden=false;setTimeout(()=>s.hidden=true,2500);return;}
+  const m=e.target.closest("[data-mode]"); if(m){state.mode=m.dataset.mode; if(state.mode==="basic")state.lang="de"; render(); return;}
+  const l=e.target.closest("[data-lang]"); if(l){state.lang=l.dataset.lang; render(); return;}
+  const c=e.target.closest("[data-copy]");
+  if(c){
+    const val=HOST[c.dataset.copy], t=T[state.lang];
+    const ok=()=>{c.textContent=t.copied;c.classList.add("done");setTimeout(()=>{c.textContent=t.copy;c.classList.remove("done")},1600)};
+    const fallback=()=>{const el=document.getElementById("v-"+c.dataset.copy);const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);};
+    try{navigator.clipboard.writeText(val).then(ok,fallback)}catch(_){fallback()}
+    return;
+  }
+  if(e.target.id==="reveal"){e.target.textContent=T[state.lang].code;}
+});
+document.addEventListener("input",e=>{
+  const k=e.target.dataset&&e.target.dataset.col; if(k){setColor(k,e.target.value);return;}
+  if(e.target.id==="r-btn"){theme.btnRadius=+e.target.value;document.getElementById("rv-btn").textContent=theme.btnRadius+"px";applyTheme();}
+  if(e.target.id==="r-card"){theme.cardRadius=+e.target.value;document.getElementById("rv-card").textContent=theme.cardRadius+"px";applyTheme();}
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id==="fb"){e.preventDefault();document.getElementById("fb-note").hidden=false;e.target.querySelector(".submit").disabled=true;}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ed.hidden)toggleEditor(false)});
+applyTheme();
+render();
+</script>
+
+</body></html>
