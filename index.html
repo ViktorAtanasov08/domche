@@ -1,6 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>lepni.me Gästeseite</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&family=Young+Serif&family=Nunito:wght@700;800&display=swap">
@@ -178,12 +182,15 @@ footer b{color:var(--ink);font-family:var(--display)}
 .ed-reset{border:1px solid var(--ui-line);background:var(--ui-bg);color:var(--ui-ink)}
 .ed-save{border:0;background:var(--ui-accent);color:var(--ui-accent-ink)}
 .saved{font-size:12.5px;color:var(--ui-muted);text-align:center;padding:0 16px 10px}
+.qr-fallback{font-size:.75rem;color:#555;text-align:center;display:grid;place-items:center;height:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <div class="demo" aria-label="Demo">
-    <span>Prototyp · Beispieldaten</span>
+    <span>Прототип · примерни данни</span>
     <div class="demo-r">
       <div class="seg" role="group" aria-label="Plan">
         <button id="m-basic" data-mode="basic" aria-pressed="false">Basic</button>
@@ -214,8 +221,9 @@ de:{
  qr:"Kamera auf den Code richten – das Handy verbindet sich ohne Abtippen.",
  contactL:"Gastgeberin", call:"Anrufen", wa:"WhatsApp",
  arriveL:"Anreise & Abreise", arriveH:"Ankommen", in:"Check-in", out:"Check-out", inV:"ab 15:00", outV:"bis 10:00",
- steps:[["Schlüsselbox links neben der Haustür.","Foto: Haustür mit Schlüsselbox"],["Code eingeben: ","",true],["2. OG, Wohnungstür rechts. Schlüssel beim Abreisen zurück in die Box.",""]],
- show:"Code anzeigen", code:"4821",
+ steps:[{text:"Schlüsselbox links neben der Haustür.",photo:"Foto: Haustür mit Schlüsselbox"},{text:"Code eingeben: ",door:true},{text:"2. OG, Wohnungstür rechts. Schlüssel beim Abreisen zurück in die Box."}],
+ show:"Code anzeigen", codeLater:"Der Code wird während eurer Buchung ab dem Check-in angezeigt.",
+ copyFail:"Markiert – bitte manuell kopieren", qrFail:"QR-Code nicht verfügbar",
  park:"Parken", parkV:"Stellplatz Nr. 7 im Hof, Einfahrt Gartenstraße",
  applL:"Bedienung", applH:"Geräte",
  appl:[["Waschmaschine",["Programm „Baumwolle 40°“, dauert ca. 2 Std.","Waschmittel im Schrank unter der Spüle.","Tür erst 2 Min. nach Programmende öffnen."]],["Geschirrspüler",["Tabs liegen unter der Spüle.","Programm „Eco“ starten, Tür fest schließen."]],["Klimaanlage",["Fernbedienung in der Nachttischschublade.","22 °C reichen, Fenster dabei schließen."]],["Warmwasser",["Der Boiler braucht nach zwei Duschen ca. 20 Min."]],["Fernseher",["Taste „Input“ → HDMI 1 für Streaming.","Eigenes Konto nutzen und bei Abreise abmelden."]]],
@@ -243,8 +251,9 @@ en:{
  qr:"Point your camera at the code and your phone joins without typing.",
  contactL:"Your host", call:"Call", wa:"WhatsApp",
  arriveL:"Arrival & departure", arriveH:"Getting in", in:"Check-in", out:"Check-out", inV:"from 15:00", outV:"by 10:00",
- steps:[["Key box to the left of the front door.","Photo: front door with key box"],["Enter the code: ","",true],["2nd floor, door on the right. Put the key back in the box when you leave.",""]],
- show:"Show code", code:"4821",
+ steps:[{text:"Key box to the left of the front door.",photo:"Photo: front door with key box"},{text:"Enter the code: ",door:true},{text:"2nd floor, door on the right. Put the key back in the box when you leave."}],
+ show:"Show code", codeLater:"The code is shown during your booking, from check-in.",
+ copyFail:"Selected – please copy manually", qrFail:"QR code unavailable",
  park:"Parking", parkV:"Space no. 7 in the courtyard, entrance on Gartenstraße",
  applL:"How to use", applH:"Appliances",
  appl:[["Washing machine",["Program “Cotton 40°”, takes about 2 hours.","Detergent is in the cupboard under the sink.","Wait 2 min after the program ends before opening."]],["Dishwasher",["Tablets are under the sink.","Start the “Eco” program and close the door firmly."]],["Air conditioning",["Remote is in the bedside drawer.","22 °C is plenty; keep windows closed."]],["Hot water",["The boiler needs about 20 min after two showers."]],["TV",["Press “Input” → HDMI 1 for streaming.","Use your own account and sign out when you leave."]]],
@@ -264,6 +273,14 @@ en:{
  upsell:"This page uses the free Basic plan.", sign:"Sign ID", powered:"Made with"
 }};
 const HOST={phone:"+49 151 2345 6789", wa:"4915123456789", ssid:"Seeblick-Gast", pass:"Bodensee2026!", id:"K7Q2-9F"};
+
+/* Stand-in for a server call: the real backend must hold the code and only return it for a valid booking link inside the stay window, so it never ships in the public page. */
+const DEMO_BOOKING=(()=>{const d=new Date();const a=new Date(d);a.setDate(d.getDate()-1);a.setHours(15,0,0,0);const b=new Date(d);b.setDate(d.getDate()+2);b.setHours(10,0,0,0);return{checkIn:a,checkOut:b}})();
+async function fetchDoorCode(){
+  const now=new Date();
+  if(now<DEMO_BOOKING.checkIn||now>DEMO_BOOKING.checkOut) return null;
+  return "4821";
+}
 let state={mode:"pro",lang:"de"};
 
 /* ---------- theme model (this is what the platform stores per sign) ---------- */
@@ -287,7 +304,22 @@ const PRESETS={
 const DEFAULT_THEME={preset:"auto",colors:null,btnStyle:"filled",btnRadius:10,cardRadius:14,font:"modern"};
 let theme=load()||structuredClone(DEFAULT_THEME);
 
-function load(){try{const s=localStorage.getItem("lepni-theme");return s?JSON.parse(s):null}catch(_){return null}}
+const HEX=/^#[0-9a-f]{6}$/i;
+function sanitizeTheme(raw){
+  const t=structuredClone(DEFAULT_THEME);
+  if(!raw||typeof raw!=="object") return t;
+  if(raw.colors&&typeof raw.colors==="object"&&Object.keys(VAR).every(k=>HEX.test(raw.colors[k]))){
+    t.colors={};for(const k in VAR)t.colors[k]=raw.colors[k].toLowerCase();
+    t.preset=Object.hasOwn(PRESETS,raw.preset)?raw.preset:"custom";
+  }
+  if(raw.btnStyle==="filled"||raw.btnStyle==="outline") t.btnStyle=raw.btnStyle;
+  const rad=v=>Number.isFinite(v)&&v>=0&&v<=28?Math.round(v):null;
+  if(rad(raw.btnRadius)!==null) t.btnRadius=rad(raw.btnRadius);
+  if(rad(raw.cardRadius)!==null) t.cardRadius=rad(raw.cardRadius);
+  if(Object.hasOwn(FONTS,raw.font)) t.font=raw.font;
+  return t;
+}
+function load(){try{const s=localStorage.getItem("lepni-theme");return s?sanitizeTheme(JSON.parse(s)):null}catch(_){return null}}
 function save(){try{localStorage.setItem("lepni-theme",JSON.stringify(theme))}catch(_){}}
 
 function currentColors(){
@@ -363,56 +395,61 @@ function setColor(k,v){
 /* ---------- guest page render ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const wifiEsc=s=>s.replace(/([\\;,:"])/g,"\\$1");
+const richEsc=s=>esc(s).replace(/&lt;(\/?)b&gt;/g,"<$1b>");
+const safeColor=c=>HEX.test(c)?c:"#888888";
+const telHref=p=>String(p).replace(/[^\d+]/g,"");
+const digits=p=>String(p).replace(/\D/g,"");
 
 function render(){
-  const t=T[state.lang], pro=state.mode==="pro";
+  const t=T[state.lang], pro=state.mode==="pro", e=esc;
   document.documentElement.lang=state.lang;
   let h="";
-  if(pro) h+=`<div class="banner" role="img" aria-label="${t.photo}"><span>${t.photo}</span></div>`;
-  h+=`<header class="head">${pro?'<div class="logo" aria-hidden="true">S</div>':''}<div><h1>${t.name}</h1><p class="place">${t.place}</p></div></header>`;
-  h+=`<p class="greet">${t.greet}</p>`;
+  if(pro) h+=`<div class="banner" role="img" aria-label="${e(t.photo)}"><span>${e(t.photo)}</span></div>`;
+  h+=`<header class="head">${pro?'<div class="logo" aria-hidden="true">S</div>':''}<div><h1>${e(t.name)}</h1><p class="place">${e(t.place)}</p></div></header>`;
+  h+=`<p class="greet">${richEsc(t.greet)}</p>`;
   if(pro) h+=`<div class="langs"><div class="seg" role="group" aria-label="Sprache / Language">
      <button id="l-de" data-lang="de" aria-pressed="${state.lang==='de'}">Deutsch</button>
      <button id="l-en" data-lang="en" aria-pressed="${state.lang==='en'}">English</button></div></div>`;
-  if(pro) h+=`<nav class="nav">${Object.entries(t.nav).map(([k,v])=>`<a href="#${k}">${v}</a>`).join("")}</nav>`;
+  if(pro) h+=`<nav class="nav">${Object.entries(t.nav).map(([k,v])=>`<a href="#${k}">${e(v)}</a>`).join("")}</nav>`;
   h+=`<section id="wifi"><div class="wifi">
-    <div><div class="label">${t.wifiL}</div><h2>${t.wifiH}</h2></div>
-    <div class="field"><div><div class="label">${t.ssid}</div><div class="v" id="v-ssid">${esc(HOST.ssid)}</div></div><button class="copy pbtn" id="c-ssid" data-copy="ssid">${t.copy}</button></div>
-    <div class="field"><div><div class="label">${t.pass}</div><div class="v" id="v-pass">${esc(HOST.pass)}</div></div><button class="copy pbtn" id="c-pass" data-copy="pass">${t.copy}</button></div>
-    <div class="qrrow"><div class="qr" id="qr"></div><p>${t.qr}</p></div>
+    <div><div class="label">${e(t.wifiL)}</div><h2>${e(t.wifiH)}</h2></div>
+    <div class="field"><div><div class="label">${e(t.ssid)}</div><div class="v" id="v-ssid">${e(HOST.ssid)}</div></div><button class="copy pbtn" id="c-ssid" data-copy="ssid">${e(t.copy)}</button></div>
+    <div class="field"><div><div class="label">${e(t.pass)}</div><div class="v" id="v-pass">${e(HOST.pass)}</div></div><button class="copy pbtn" id="c-pass" data-copy="pass">${e(t.copy)}</button></div>
+    <div class="qrrow"><div class="qr" id="qr"></div><p>${e(t.qr)}</p></div>
   </div></section>`;
-  h+=`<section id="contact"><div class="label">${t.contactL}: Anna</div><div class="contact">
-    <a class="cbtn pbtn" href="tel:${HOST.phone.replace(/\s/g,'')}"><b>${t.call}</b><small>${HOST.phone}</small></a>
-    <a class="cbtn sec" href="https://wa.me/${HOST.wa}" target="_blank" rel="noopener"><b>${t.wa}</b><small>${HOST.phone}</small></a>
+  h+=`<section id="contact"><div class="label">${e(t.contactL)}: Anna</div><div class="contact">
+    <a class="cbtn pbtn" href="tel:${telHref(HOST.phone)}"><b>${e(t.call)}</b><small>${e(HOST.phone)}</small></a>
+    <a class="cbtn sec" href="https://wa.me/${digits(HOST.wa)}" target="_blank" rel="noopener"><b>${e(t.wa)}</b><small>${e(HOST.phone)}</small></a>
   </div></section>`;
   if(pro){
-    h+=`<section id="arrive"><div><div class="label">${t.arriveL}</div><h2>${t.arriveH}</h2></div>
-      <div class="times"><div class="time"><span>${t.in}</span><b>${t.inV}</b></div><div class="time"><span>${t.out}</span><b>${t.outV}</b></div></div>
-      <ol class="steps">${t.steps.map(s=>`<li><div>${s[0]}${s[2]?`<button class="reveal" id="reveal" aria-live="polite">${t.show}</button>`:""}${s[1]?`<div class="ph">${s[1]}</div>`:""}</div></li>`).join("")}</ol>
-      <div class="rows"><div class="row"><span>${t.park}</span><span>${t.parkV}</span></div></div></section>`;
-    h+=`<section id="appl"><div><div class="label">${t.applL}</div><h2>${t.applH}</h2></div>
-      ${t.appl.map(a=>`<details><summary>${a[0]}</summary><ul>${a[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</section>`;
-    h+=`<section id="where"><div><div class="label">${t.whereL}</div><h2>${t.whereH}</h2></div>
-      <div class="rows">${t.where.map(w=>`<div class="row"><span>${w[0]}</span><span>${w[1]}</span></div>`).join("")}</div></section>`;
-    h+=`<section id="rules"><div><div class="label">${t.rulesL}</div><h2>${t.rulesH}</h2></div>
-      <ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join("")}</ul>
-      <h3>${t.wasteH}</h3><div class="waste">${t.waste.map(w=>`<div class="bin"><i style="background:${w[0]}"></i><b>${w[1]}</b><span>${w[2]}</span></div>`).join("")}</div>
-      <h3>${t.sosH}</h3><div class="sos">${t.sos.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div></section>`;
-    h+=`<section id="tips"><div><div class="label">${t.tipsL}</div><h2>${t.tipsH}</h2></div>
-      <div class="tips">${t.tips.map(x=>`<div class="tip"><span class="k">${x[0]}</span><b>${x[1]}</b><p>${x[2]}</p></div>`).join("")}</div></section>`;
-    h+=`<section id="help"><div><div class="label">${t.helpL}</div><h2>${t.helpH}</h2></div>
-      <form class="fb" id="fb"><label for="fb-text" class="label">${t.helpH}</label>
-      <textarea id="fb-text" required placeholder="${esc(t.helpPh)}"></textarea>
-      <label for="fb-photo" class="label">${t.photoAdd}</label><input type="file" id="fb-photo" accept="image/*">
-      <button class="submit pbtn" type="submit">${t.send}</button><p class="note" id="fb-note" hidden>${t.sent}</p></form>
-      <p class="place">${t.review}</p></section>`;
+    h+=`<section id="arrive"><div><div class="label">${e(t.arriveL)}</div><h2>${e(t.arriveH)}</h2></div>
+      <div class="times"><div class="time"><span>${e(t.in)}</span><b>${e(t.inV)}</b></div><div class="time"><span>${e(t.out)}</span><b>${e(t.outV)}</b></div></div>
+      <ol class="steps">${t.steps.map(s=>`<li><div>${e(s.text)}${s.door?`<button class="reveal" id="reveal" type="button">${e(t.show)}</button><span id="reveal-msg" aria-live="polite"></span>`:""}${s.photo?`<div class="ph">${e(s.photo)}</div>`:""}</div></li>`).join("")}</ol>
+      <div class="rows"><div class="row"><span>${e(t.park)}</span><span>${e(t.parkV)}</span></div></div></section>`;
+    h+=`<section id="appl"><div><div class="label">${e(t.applL)}</div><h2>${e(t.applH)}</h2></div>
+      ${t.appl.map(a=>`<details><summary>${e(a[0])}</summary><ul>${a[1].map(x=>`<li>${e(x)}</li>`).join("")}</ul></details>`).join("")}</section>`;
+    h+=`<section id="where"><div><div class="label">${e(t.whereL)}</div><h2>${e(t.whereH)}</h2></div>
+      <div class="rows">${t.where.map(w=>`<div class="row"><span>${e(w[0])}</span><span>${e(w[1])}</span></div>`).join("")}</div></section>`;
+    h+=`<section id="rules"><div><div class="label">${e(t.rulesL)}</div><h2>${e(t.rulesH)}</h2></div>
+      <ul class="rules">${t.rules.map(r=>`<li>${e(r)}</li>`).join("")}</ul>
+      <h3>${e(t.wasteH)}</h3><div class="waste">${t.waste.map(w=>`<div class="bin"><i style="background:${safeColor(w[0])}"></i><b>${e(w[1])}</b><span>${e(w[2])}</span></div>`).join("")}</div>
+      <h3>${e(t.sosH)}</h3><div class="sos">${t.sos.map(s=>`<div><b>${e(s[0])}</b><span>${e(s[1])}</span></div>`).join("")}</div></section>`;
+    h+=`<section id="tips"><div><div class="label">${e(t.tipsL)}</div><h2>${e(t.tipsH)}</h2></div>
+      <div class="tips">${t.tips.map(x=>`<div class="tip"><span class="k">${e(x[0])}</span><b>${e(x[1])}</b><p>${e(x[2])}</p></div>`).join("")}</div></section>`;
+    h+=`<section id="help"><div><div class="label">${e(t.helpL)}</div><h2>${e(t.helpH)}</h2></div>
+      <form class="fb" id="fb"><label for="fb-text" class="label">${e(t.helpH)}</label>
+      <textarea id="fb-text" required placeholder="${e(t.helpPh)}"></textarea>
+      <label for="fb-photo" class="label">${e(t.photoAdd)}</label><input type="file" id="fb-photo" accept="image/*">
+      <button class="submit pbtn" type="submit">${e(t.send)}</button><p class="note" id="fb-note" hidden>${e(t.sent)}</p></form>
+      <p class="place">${e(t.review)}</p></section>`;
   } else {
-    h+=`<section><div class="upsell">${t.upsell}</div></section>`;
+    h+=`<section><div class="upsell">${e(t.upsell)}</div></section>`;
   }
-  h+=`<footer><span>${t.sign}: ${HOST.id}</span><span>${t.powered} <b>lepni.me</b></span></footer>`;
+  h+=`<footer><span>${e(t.sign)}: ${e(HOST.id)}</span><span>${e(t.powered)} <b>lepni.me</b></span></footer>`;
   document.getElementById("app").innerHTML=h;
   const q=document.getElementById("qr");
   if(window.QRCode){new QRCode(q,{text:`WIFI:T:WPA;S:${wifiEsc(HOST.ssid)};P:${wifiEsc(HOST.pass)};;`,width:224,height:224,colorDark:"#1d1a17",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});}
+  else q.innerHTML=`<span class="qr-fallback">${e(t.qrFail)}</span>`;
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===state.mode));
 }
 
@@ -435,11 +472,18 @@ document.addEventListener("click",e=>{
   if(c){
     const val=HOST[c.dataset.copy], t=T[state.lang];
     const ok=()=>{c.textContent=t.copied;c.classList.add("done");setTimeout(()=>{c.textContent=t.copy;c.classList.remove("done")},1600)};
-    const fallback=()=>{const el=document.getElementById("v-"+c.dataset.copy);const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);};
+    const fallback=()=>{const el=document.getElementById("v-"+c.dataset.copy);const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent=t.copyFail;setTimeout(()=>{c.textContent=t.copy},2500)};
     try{navigator.clipboard.writeText(val).then(ok,fallback)}catch(_){fallback()}
     return;
   }
-  if(e.target.id==="reveal"){e.target.textContent=T[state.lang].code;}
+  if(e.target.id==="reveal"){
+    const btn=e.target, msg=document.getElementById("reveal-msg"), t=T[state.lang];
+    btn.disabled=true;
+    fetchDoorCode().then(code=>{
+      if(code){btn.textContent=code;btn.disabled=false;}
+      else{btn.hidden=true;msg.textContent=t.codeLater;}
+    });
+  }
 });
 document.addEventListener("input",e=>{
   const k=e.target.dataset&&e.target.dataset.col; if(k){setColor(k,e.target.value);return;}
