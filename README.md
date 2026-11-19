@@ -21,13 +21,22 @@ A guest page for short-term rentals plus a dashboard for hosts, backed by Supaba
 5. Copy the project URL and the **anon public** key from **Project Settings → API** into `js/config.js`.
 6. Serve the folder, e.g. `python -m http.server 8765`, and open `http://localhost:8765`.
 
-Supabase's built-in email sender is rate-limited (a few emails per hour). Add your own SMTP under **Authentication → Emails** before real use.
+Supabase's built-in email sender is rate-limited (a few emails per hour), so use your own SMTP for login emails:
 
-### Email notifications (optional)
+1. Create a [Resend](https://resend.com) account and an API key.
+2. In **Authentication → Emails → SMTP Settings**, enable custom SMTP: host `smtp.resend.com`, port `465`, username `resend`, password = the API key, plus a sender name and sender email.
 
-1. Deploy `supabase/functions/notify-email` (`supabase functions deploy notify-email --no-verify-jwt`).
-2. Set its secrets: `RESEND_API_KEY`, `MAIL_FROM`, `WEBHOOK_SECRET`.
-3. In **Database → Webhooks**, add a webhook on INSERT into `public.notifications` that calls the function, with the header `x-webhook-secret: <WEBHOOK_SECRET>`.
+Resend's test sender `onboarding@resend.dev` only delivers to the address you signed up to Resend with. For real hosts, verify your own domain in Resend and use an address on it.
+
+### Email notifications
+
+New notifications (guest message, guest filled in details) are emailed to the host in their language.
+
+1. Migration `0004_email_notifications.sql` adds a trigger that calls the edge function with just the notification id.
+2. Deploy `supabase/functions/notify-email`.
+3. In **Edge Functions → Secrets** set `RESEND_API_KEY` and `MAIL_FROM` (for example `lepni.me <onboarding@resend.dev>`).
+
+The function loads the notification itself, sends it once (it marks `emailed_at`), and respects the host's email opt-out.
 
 ### Reviewing ownership documents
 
