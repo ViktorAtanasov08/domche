@@ -1,27 +1,46 @@
 # lepni.me — prototype
 
-A guest page for short-term rentals plus a dashboard for hosts.
+A guest page for short-term rentals plus a dashboard for hosts, backed by Supabase.
 
-**Guests** pick a language (12 languages), enter their booking code or open the host's link, fill in their details, and get the property page: Wi‑Fi with a QR join code, arrival steps, a door code that only appears during the stay, appliances, host notes, house rules, local tips, and a live chat with the host.
+**Guests** pick a language (12 languages), enter their booking code or open the host's link, fill in their details, and get the property page: Wi‑Fi with a QR join code, arrival steps, a door code that the server only releases during the stay, appliances, host notes, house rules, local tips, and a live chat with the host.
 
-**Hosts** sign in and see all their properties. For each one they can:
+**Hosts** sign in with an email link and see all their properties. For each one they can:
 - check ownership: address + legal name are compared with public land records where available; otherwise they upload a redacted ownership document for remote review
 - add their Airbnb listing link (kept separate from ownership; Airbnb has no public account API)
 - create bookings, which gives each guest a code and a link
-- chat with guests and get notifications (in-app, browser; email needs a server)
+- chat with guests and get notifications (in-app, browser, and email once configured)
 - write notes (e.g. how to use an appliance labelled in another language)
 - turn page sections on or off, edit the basic info, and change the theme
 
-## Run it
+## Setup
 
-Open `index.html` in a browser, or serve the folder (`python -m http.server`) for the full experience. To see the live chat, open the page in two tabs: one as a guest (demo code `K7Q2AB`), one as a host (`anna@example.com`).
+1. Create a free project at supabase.com.
+2. In **SQL Editor**, run `supabase/migrations/0001_init.sql`.
+3. In **Authentication → Sign In / Providers**, turn on **Allow anonymous sign-ins** (guests use an anonymous session tied to their booking code). Email sign-in is on by default.
+4. In **Authentication → URL Configuration**, set the Site URL to where you host the app and add `http://localhost:8765` to the redirect URLs for local testing.
+5. Copy the project URL and the **anon public** key from **Project Settings → API** into `js/config.js`.
+6. Serve the folder, e.g. `python -m http.server 8765`, and open `http://localhost:8765`.
 
-## What is mocked
+Supabase's built-in email sender is rate-limited (a few emails per hour). Add your own SMTP under **Authentication → Emails** before real use.
 
-Everything is stored in the browser's `localStorage` (`js/store.js`), so it only syncs between tabs of the same browser. Each `store` function stands in for a future server endpoint. Before real use these need a backend:
-- logins (hosts currently sign in with just an email)
-- door codes and guest data, which must never ship to the browser before the stay
-- public-records lookups (`PUBLIC_RECORDS` in `js/seed.js` is sample data; each country needs its own, often paid or restricted, source)
-- document review and storage
-- email notifications
-- machine translation of host-written text (it is currently shown in the host's language, with a note)
+### Email notifications (optional)
+
+1. Deploy `supabase/functions/notify-email` (`supabase functions deploy notify-email --no-verify-jwt`).
+2. Set its secrets: `RESEND_API_KEY`, `MAIL_FROM`, `WEBHOOK_SECRET`.
+3. In **Database → Webhooks**, add a webhook on INSERT into `public.notifications` that calls the function, with the header `x-webhook-secret: <WEBHOOK_SECRET>`.
+
+### Reviewing ownership documents
+
+Uploaded documents are in the private `ownership-docs` storage bucket. After checking one, set `ownership` to `approved` or `rejected` (and `reviewed_at` to now) in the `property_verifications` table. Hosts cannot change this table themselves.
+
+## How access is protected
+
+All rules live in the database (row level security and security-definer functions in the migration):
+- hosts only see their own properties, bookings, messages and notifications
+- a guest's session is linked to a booking by its code; it can read that booking's page and chat, nothing else
+- the door code is only returned by `door_code()` between check-in and check-out in the property's time zone
+- address, legal name and verification status can't be edited by the host after the ownership check
+
+## Still sample data
+
+`public_records` contains three demo addresses. Real lookups need a source per country; many land registries (e.g. the German Grundbuch) need authorised or paid access. Host-written text is shown in the host's language; automatic translation would need a translation API.

@@ -1,19 +1,19 @@
 const COLOR_FIELDS=[
- ["Страница",[["bg","Фон"],["ink","Текст"],["muted","Второстепенен текст"],["surface","Карти"],["line","Линии и рамки"]]],
- ["Акцент",[["accent","Акцентен цвят"],["accentSoft","Светъл акцент (часове)"]]],
- ["Wi‑Fi карта",[["wifiBg","Фон на картата"],["wifiInk","Текст в картата"]]],
- ["Бутони",[["btnBg","Цвят на бутона"],["btnInk","Текст на бутона"]]]
+ ["page",["bg","ink","muted","surface","line"]],
+ ["accent",["accent","accentSoft"]],
+ ["wifi",["wifiBg","wifiInk"]],
+ ["buttons",["btnBg","btnInk"]]
 ];
 const VAR={bg:"--bg",ink:"--ink",muted:"--muted",surface:"--surface",line:"--line",accent:"--accent",accentSoft:"--accent-soft",wifiBg:"--wifi-bg",wifiInk:"--wifi-ink",btnBg:"--btn-bg",btnInk:"--btn-ink"};
-const FONTS={modern:['Модерен','"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif'],classic:['Класически','"Young Serif",Georgia,serif'],round:['Закръглен','"Nunito",ui-rounded,system-ui,sans-serif']};
+const FONTS={modern:[0,'"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif'],classic:[0,'"Young Serif",Georgia,serif'],round:[0,'"Nunito",ui-rounded,system-ui,sans-serif']};
 const PRESETS={
- auto:{name:"Автоматично",auto:true,sw:["#f6f5f2","#4a2f1d","#e2bd6c","#15110e"]},
- walnut:{name:"Орех и злато",c:{bg:"#f6f5f2",ink:"#1d1a17",muted:"#6b645c",surface:"#ffffff",line:"#e3dfd8",accent:"#a97c2c",accentSoft:"#f3ead7",wifiBg:"#4a2f1d",wifiInk:"#f6eddc",btnBg:"#e2bd6c",btnInk:"#2a1a0e"}},
- minimal:{name:"Минимал",c:{bg:"#ffffff",ink:"#111111",muted:"#666666",surface:"#f6f6f5",line:"#e5e5e5",accent:"#111111",accentSoft:"#f0f0ef",wifiBg:"#111111",wifiInk:"#ffffff",btnBg:"#111111",btnInk:"#ffffff"}},
- sea:{name:"Море",c:{bg:"#f2f7f9",ink:"#0f2a36",muted:"#557380",surface:"#ffffff",line:"#d6e4ea",accent:"#0e7c8c",accentSoft:"#dff0f2",wifiBg:"#0f4c5c",wifiInk:"#eaf6f8",btnBg:"#f2a541",btnInk:"#2b1a00"}},
- olive:{name:"Маслина",c:{bg:"#f4f4ee",ink:"#22261c",muted:"#67705a",surface:"#ffffff",line:"#dfe2d4",accent:"#6b7d3a",accentSoft:"#e9eedb",wifiBg:"#3b4526",wifiInk:"#f1f3e6",btnBg:"#6b7d3a",btnInk:"#ffffff"}},
- coral:{name:"Корал",c:{bg:"#fff7f4",ink:"#2b1714",muted:"#80605a",surface:"#ffffff",line:"#f0dcd5",accent:"#d9573a",accentSoft:"#fde6de",wifiBg:"#2b1714",wifiInk:"#fff1ec",btnBg:"#d9573a",btnInk:"#ffffff"}},
- night:{name:"Нощ",c:{bg:"#121418",ink:"#eef0f3",muted:"#9aa1ad",surface:"#1b1e24",line:"#2c313a",accent:"#7aa2ff",accentSoft:"#1e2740",wifiBg:"#232a3d",wifiInk:"#eef0f3",btnBg:"#7aa2ff",btnInk:"#0b1020"}}
+ auto:{auto:true,sw:["#f6f5f2","#4a2f1d","#e2bd6c","#15110e"]},
+ walnut:{c:{bg:"#f6f5f2",ink:"#1d1a17",muted:"#6b645c",surface:"#ffffff",line:"#e3dfd8",accent:"#a97c2c",accentSoft:"#f3ead7",wifiBg:"#4a2f1d",wifiInk:"#f6eddc",btnBg:"#e2bd6c",btnInk:"#2a1a0e"}},
+ minimal:{c:{bg:"#ffffff",ink:"#111111",muted:"#666666",surface:"#f6f6f5",line:"#e5e5e5",accent:"#111111",accentSoft:"#f0f0ef",wifiBg:"#111111",wifiInk:"#ffffff",btnBg:"#111111",btnInk:"#ffffff"}},
+ sea:{c:{bg:"#f2f7f9",ink:"#0f2a36",muted:"#557380",surface:"#ffffff",line:"#d6e4ea",accent:"#0e7c8c",accentSoft:"#dff0f2",wifiBg:"#0f4c5c",wifiInk:"#eaf6f8",btnBg:"#f2a541",btnInk:"#2b1a00"}},
+ olive:{c:{bg:"#f4f4ee",ink:"#22261c",muted:"#67705a",surface:"#ffffff",line:"#dfe2d4",accent:"#6b7d3a",accentSoft:"#e9eedb",wifiBg:"#3b4526",wifiInk:"#f1f3e6",btnBg:"#6b7d3a",btnInk:"#ffffff"}},
+ coral:{c:{bg:"#fff7f4",ink:"#2b1714",muted:"#80605a",surface:"#ffffff",line:"#f0dcd5",accent:"#d9573a",accentSoft:"#fde6de",wifiBg:"#2b1714",wifiInk:"#fff1ec",btnBg:"#d9573a",btnInk:"#ffffff"}},
+ night:{c:{bg:"#121418",ink:"#eef0f3",muted:"#9aa1ad",surface:"#1b1e24",line:"#2c313a",accent:"#7aa2ff",accentSoft:"#1e2740",wifiBg:"#232a3d",wifiInk:"#eef0f3",btnBg:"#7aa2ff",btnInk:"#0b1020"}}
 };
 const DEFAULT_THEME={preset:"auto",colors:null,btnStyle:"filled",btnRadius:10,cardRadius:14,font:"modern"};
 let theme=structuredClone(DEFAULT_THEME);
@@ -55,39 +55,45 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.
 
 function renderEditor(){
   const c=currentColors();
-  let h=`<div class="ed-s"><div class="ed-t">Готови теми</div><div class="presets">`;
+  document.getElementById("ed-title").textContent=H("ed_title");
+  document.getElementById("ed-close").setAttribute("aria-label",H("close"));
+  document.getElementById("ed-reset").textContent=H("reset");
+  document.getElementById("ed-save").textContent=H("save");
+  document.getElementById("ed-saved").textContent=H("savedProp");
+  ed.setAttribute("aria-label",H("ed_title"));
+  let h=`<div class="ed-s"><div class="ed-t">${HE("presets")}</div><div class="presets">`;
   for(const [id,p] of Object.entries(PRESETS)){
     const sw=p.auto?p.sw:[p.c.bg,p.c.wifiBg,p.c.btnBg,p.c.accent];
-    h+=`<button class="pre" data-preset="${id}" aria-pressed="${theme.preset===id}"><span class="sw">${sw.map(x=>`<span style="background:${x}"></span>`).join("")}</span>${p.name}</button>`;
+    h+=`<button class="pre" data-preset="${id}" aria-pressed="${theme.preset===id}"><span class="sw">${sw.map(x=>`<span style="background:${x}"></span>`).join("")}</span>${HE("p_"+id)}</button>`;
   }
-  h+=`</div>${theme.preset==="auto"?'<p style="font-size:12.5px;color:var(--ui-muted)">„Автоматично“ следва светлия или тъмния режим на телефона на госта. Промяна на който и да е цвят създава собствена тема.</p>':''}</div>`;
-  for(const [title,fields] of COLOR_FIELDS){
-    h+=`<div class="ed-s"><div class="ed-t">${title}</div>`;
-    for(const [k,lab] of fields){
-      h+=`<div class="crow"><label for="col-${k}">${lab}</label><span class="cpick"><input type="color" id="col-${k}" data-col="${k}" value="${c[k]}"><code id="hex-${k}">${c[k]}</code></span></div>`;
+  h+=`</div>${theme.preset==="auto"?`<p style="font-size:12.5px;color:var(--ui-muted)">${HE("autoNote")}</p>`:''}</div>`;
+  for(const [group,fields] of COLOR_FIELDS){
+    h+=`<div class="ed-s"><div class="ed-t">${HE("g_"+group)}</div>`;
+    for(const k of fields){
+      h+=`<div class="crow"><label for="col-${k}">${HE("c_"+k)}</label><span class="cpick"><input type="color" id="col-${k}" data-col="${k}" value="${c[k]}"><code id="hex-${k}">${c[k]}</code></span></div>`;
     }
-    if(title==="Бутони"){
+    if(group==="buttons"){
       h+=`<p class="warn" id="warn-btn" hidden></p>
-      <div class="crow"><span>Стил</span><span class="opts"><button class="opt" data-bs="filled" aria-pressed="${theme.btnStyle==='filled'}">Запълнен</button><button class="opt" data-bs="outline" aria-pressed="${theme.btnStyle==='outline'}">Контур</button></span></div>
-      <div class="rng"><div><label for="r-btn">Заобленост на бутоните</label><span id="rv-btn">${theme.btnRadius}px</span></div><input type="range" id="r-btn" min="0" max="28" value="${theme.btnRadius}"></div>`;
+      <div class="crow"><span>${HE("style")}</span><span class="opts"><button class="opt" data-bs="filled" aria-pressed="${theme.btnStyle==='filled'}">${HE("filled")}</button><button class="opt" data-bs="outline" aria-pressed="${theme.btnStyle==='outline'}">${HE("outline")}</button></span></div>
+      <div class="rng"><div><label for="r-btn">${HE("btnRadius")}</label><span id="rv-btn">${theme.btnRadius}px</span></div><input type="range" id="r-btn" min="0" max="28" value="${theme.btnRadius}"></div>`;
     }
-    if(title==="Wi‑Fi карта") h+=`<p class="warn" id="warn-wifi" hidden></p>`;
-    if(title==="Страница") h+=`<p class="warn" id="warn-page" hidden></p>`;
+    if(group==="wifi") h+=`<p class="warn" id="warn-wifi" hidden></p>`;
+    if(group==="page") h+=`<p class="warn" id="warn-page" hidden></p>`;
     h+=`</div>`;
   }
-  h+=`<div class="ed-s"><div class="ed-t">Форми и шрифт</div>
-    <div class="rng"><div><label for="r-card">Заобленост на картите</label><span id="rv-card">${theme.cardRadius}px</span></div><input type="range" id="r-card" min="0" max="28" value="${theme.cardRadius}"></div>
-    <div class="crow"><span>Шрифт на заглавията</span></div>
-    <div class="opts">${Object.entries(FONTS).map(([id,f])=>`<button class="opt" data-font="${id}" aria-pressed="${theme.font===id}" style="font-family:${f[1].replace(/"/g,"'")}">${f[0]}</button>`).join("")}</div></div>`;
+  h+=`<div class="ed-s"><div class="ed-t">${HE("shapesFont")}</div>
+    <div class="rng"><div><label for="r-card">${HE("cardRadius")}</label><span id="rv-card">${theme.cardRadius}px</span></div><input type="range" id="r-card" min="0" max="28" value="${theme.cardRadius}"></div>
+    <div class="crow"><span>${HE("headingFont")}</span></div>
+    <div class="opts">${Object.entries(FONTS).map(([id,f])=>`<button class="opt" data-font="${id}" aria-pressed="${theme.font===id}" style="font-family:${f[1].replace(/"/g,"'")}">${HE("f_"+id)}</button>`).join("")}</div></div>`;
   document.getElementById("ed-body").innerHTML=h;
   checkContrast();
 }
 function checkContrast(){
   const c=currentColors();
-  const w=(id,a,b,msg)=>{const el=document.getElementById(id);if(!el)return;const r=contrast(a,b);el.hidden=r>=4.5;el.textContent=`${msg} (контраст ${r.toFixed(1)}:1, препоръчително поне 4.5:1).`};
-  w("warn-btn",c.btnBg,theme.btnStyle==="outline"?c.bg:c.btnInk,theme.btnStyle==="outline"?"Бутонът трудно се вижда на фона":"Текстът на бутона трудно се чете");
-  w("warn-wifi",c.wifiBg,c.wifiInk,"Текстът в Wi‑Fi картата трудно се чете");
-  w("warn-page",c.bg,c.ink,"Текстът трудно се чете на този фон");
+  const w=(id,a,b,msg)=>{const el=document.getElementById(id);if(!el)return;const r=contrast(a,b);el.hidden=r>=4.5;el.textContent=`${H(msg)} ${H("contrastNote",{r:r.toFixed(1)})}`};
+  w("warn-btn",c.btnBg,theme.btnStyle==="outline"?c.bg:c.btnInk,theme.btnStyle==="outline"?"w_btnBg":"w_btnInk");
+  w("warn-wifi",c.wifiBg,c.wifiInk,"w_wifi");
+  w("warn-page",c.bg,c.ink,"w_page");
 }
 function setColor(k,v){
   if(!theme.colors) theme.colors=currentColors();

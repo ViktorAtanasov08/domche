@@ -21,8 +21,7 @@ function renderGuestCode(){
       <label>${esc(L("codeLabel"))}<input id="code-in" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required value="${esc(state.code||"")}"${state.codeErr?' aria-invalid="true" aria-describedby="code-err"':""}></label>
       ${state.codeErr?`<p class="err" id="code-err" role="alert">${esc(L("codeInvalid"))}</p>`:""}
       <button class="pbtn submit" style="padding:12px">${esc(L("cont"))}</button>
-    </form>
-    <p class="hint">${esc(L("demoCode"))} <code>${SEED_CODE}</code></p></main></div>`;
+    </form></main></div>`;
 }
 
 function renderGuestDetails(b){
@@ -47,7 +46,7 @@ function contentFor(p,lang){
 
 function msgsHtml(bid,me,lang){
   const ms=store.messages(bid);
-  if(!ms.length)return `<p class="chat-empty">${esc(me==="guest"?L("chatEmpty"):"Още няма съобщения.")}</p>`;
+  if(!ms.length)return `<p class="chat-empty">${esc(me==="guest"?L("chatEmpty"):H("chatEmptyHost"))}</p>`;
   return ms.map(m=>`<div class="msg ${m.from===me?"me":""}"><p>${esc(m.text)}</p><time datetime="${esc(m.at)}">${esc(fmtTime(m.at,lang))}</time></div>`).join("");
 }
 
@@ -101,7 +100,7 @@ function renderGuestPage(p,b,preview){
 
   const nav=pro?secs.filter(([k])=>NAV_KEYS.includes(k)):[];
   const top=preview
-    ?`<div class="gtop"><div class="row-gap"><button class="linkbtn" data-action="back-dash">← Табло</button><button class="open-ed" id="open-ed" aria-expanded="false" aria-controls="ed"><i aria-hidden="true"></i>Оформление</button></div>${langPicker()}</div>`
+    ?`<div class="gtop"><div class="row-gap"><button class="linkbtn" data-action="back-dash">${HE("dashboard")}</button><button class="open-ed" id="open-ed" aria-expanded="false" aria-controls="ed"><i aria-hidden="true"></i>${HE("design")}</button></div>${langPicker()}</div>`
     :`<div class="gtop"><b class="brand">lepni.me</b><div class="row-gap">${langPicker()}<button class="linkbtn" data-action="leave">${e(L("leave"))}</button></div></div>`;
   const initial=([...(c.name||"").trim().split(/\s+/).pop()||""][0]||"").toUpperCase();
 

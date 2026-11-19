@@ -18,8 +18,22 @@ bg:{tagline:"Всичко за престоя ви на едно място.",iA
 };
 
 function tr(lang,k){const d=I18N[lang];return d&&d[k]!=null?d[k]:I18N.en[k]}
+/* Time zone → main language spoken there. Used as the "location" signal without asking for GPS permission. */
+const TZ_LANG={
+  "Europe/Sofia":"bg","Europe/Athens":"el","Asia/Nicosia":"el","Europe/Nicosia":"el",
+  "Europe/Berlin":"de","Europe/Vienna":"de","Europe/Zurich":"de","Europe/Busingen":"de","Europe/Vaduz":"de",
+  "Europe/Madrid":"es","Atlantic/Canary":"es","America/Mexico_City":"es","America/Bogota":"es","America/Lima":"es","America/Santiago":"es","America/Argentina/Buenos_Aires":"es","America/Caracas":"es","America/Montevideo":"es","America/Guayaquil":"es","America/La_Paz":"es","America/Asuncion":"es","America/Costa_Rica":"es","America/Panama":"es","America/Guatemala":"es","America/El_Salvador":"es","America/Tegucigalpa":"es","America/Managua":"es","America/Santo_Domingo":"es","America/Havana":"es",
+  "Europe/Paris":"fr","Europe/Monaco":"fr","Europe/Brussels":"fr","Europe/Luxembourg":"fr","Africa/Dakar":"fr","Africa/Abidjan":"fr","Indian/Reunion":"fr","America/Martinique":"fr","America/Guadeloupe":"fr",
+  "Europe/Rome":"it","Europe/San_Marino":"it","Europe/Vatican":"it",
+  "Europe/Lisbon":"pt","Atlantic/Madeira":"pt","Atlantic/Azores":"pt","America/Sao_Paulo":"pt","America/Bahia":"pt","America/Fortaleza":"pt","America/Recife":"pt","America/Manaus":"pt","America/Belem":"pt","Africa/Luanda":"pt","Africa/Maputo":"pt",
+  "Europe/Moscow":"ru","Europe/Minsk":"ru","Europe/Samara":"ru","Europe/Volgograd":"ru","Asia/Yekaterinburg":"ru","Asia/Novosibirsk":"ru","Asia/Krasnoyarsk":"ru","Asia/Irkutsk":"ru","Asia/Vladivostok":"ru","Asia/Almaty":"ru",
+  "Asia/Shanghai":"zh","Asia/Chongqing":"zh","Asia/Hong_Kong":"zh","Asia/Macau":"zh","Asia/Taipei":"zh","Asia/Singapore":"zh",
+  "Asia/Riyadh":"ar","Asia/Dubai":"ar","Asia/Qatar":"ar","Asia/Kuwait":"ar","Asia/Bahrain":"ar","Asia/Muscat":"ar","Asia/Baghdad":"ar","Asia/Amman":"ar","Asia/Beirut":"ar","Asia/Damascus":"ar","Africa/Cairo":"ar","Africa/Casablanca":"ar","Africa/Algiers":"ar","Africa/Tunis":"ar","Africa/Tripoli":"ar","Africa/Khartoum":"ar",
+  "Europe/Istanbul":"tr","Asia/Istanbul":"tr"
+};
 function detectLang(){
   try{const s=localStorage.getItem("lepni-lang");if(s&&I18N[s])return s}catch(_){}
+  try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(TZ_LANG[tz])return TZ_LANG[tz]}catch(_){}
   for(const l of navigator.languages||[navigator.language||"en"]){const c=String(l).slice(0,2).toLowerCase();if(I18N[c])return c}
   return "en";
 }

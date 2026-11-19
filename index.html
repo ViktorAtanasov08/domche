@@ -14,16 +14,19 @@
 <body>
 <div id="root"></div>
 
-<aside class="ed" id="ed" hidden aria-label="Редактор на оформлението">
-  <div class="ed-h"><b>Оформление на страницата</b><button class="ed-x" id="ed-close" aria-label="Затвори">×</button></div>
+<aside class="ed" id="ed" hidden>
+  <div class="ed-h"><b id="ed-title"></b><button class="ed-x" id="ed-close">×</button></div>
   <div class="ed-b" id="ed-body"></div>
-  <p class="saved" id="ed-saved" hidden>Запазено за този имот.</p>
-  <div class="ed-f"><button class="ed-reset" id="ed-reset">Нулирай</button><button class="ed-save" id="ed-save">Запази</button></div>
+  <p class="saved" id="ed-saved" hidden></p>
+  <div class="ed-f"><button class="ed-reset" id="ed-reset"></button><button class="ed-save" id="ed-save"></button></div>
 </aside>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
 <script src="js/util.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/i18n-host.js"></script>
 <script src="js/seed.js"></script>
 <script src="js/store.js"></script>
 <script src="js/editor.js"></script>
