@@ -20,7 +20,7 @@ function tabsHtml(p){
 }
 
 function renderOwnerLogin(){
-  return `<div class="oapp narrow"><div class="otop"><span class="obrand">lepni.me <span>${HE("brandHosts")}</span></span><div class="oright">${langPicker()}<button class="obtn sec sm" data-action="back-landing">${HE("back")}</button></div></div>
+  return `<div class="oapp narrow"><div class="otop"><span class="obrand">TapStay <span>${HE("brandHosts")}</span></span><div class="oright">${langPicker()}<button class="obtn sec sm" data-action="back-landing">${HE("back")}</button></div></div>
   <div class="card"><h1>${HE("loginH")}</h1><p class="muted">${HE("loginP")}</p>
     ${ostate.linkSent?`<div class="okbox" role="status"><p><b>${HE("checkMail")}</b></p><p>${HE("linkSentTo",{email:ostate.linkSent})}</p></div>
       <button class="obtn sec sm" data-action="o-login-again">${HE("otherEmail")}</button>`
@@ -44,7 +44,7 @@ function renderOwnerTop(){
         <label class="chk"><input type="checkbox" id="o-email-pref"${owner?.prefs?.email?" checked":""}> ${HE("emailTo",{email})}</label>
         <p class="muted small">${HE("emailNote")}</p>
       </div></div>`:"";
-  return `<div class="otop" id="otop"><button class="obrand" data-action="o-list">lepni.me <span>${HE("brandHost")}</span></button>
+  return `<div class="otop" id="otop"><button class="obrand" data-action="o-list">TapStay <span>${HE("brandHost")}</span></button>
     <div class="oright">${langPicker()}<div class="bellwrap"><button class="obtn sec sm bell" data-action="o-bell" aria-expanded="${ostate.bellOpen}" aria-label="${HE("notifs")}${n?", "+HE("newCount",{n}):""}">${ICON.bell}${n?`<span class="dot">${n}</span>`:""}</button>${panel}</div>
     <span class="muted small hide-sm">${esc(email)}</span><button class="obtn sec sm" data-action="o-logout">${HE("logout")}</button></div></div>`;
 }

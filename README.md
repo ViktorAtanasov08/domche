@@ -1,4 +1,4 @@
-# lepni.me — prototype
+# TapStay — prototype
 
 A guest page for short-term rentals plus a dashboard for hosts, backed by Supabase.
 
@@ -34,7 +34,7 @@ New notifications (guest message, guest filled in details) are emailed to the ho
 
 1. Migration `0004_email_notifications.sql` adds a trigger that calls the edge function with just the notification id.
 2. Deploy `supabase/functions/notify-email`.
-3. In **Edge Functions → Secrets** set `RESEND_API_KEY` and `MAIL_FROM` (for example `lepni.me <onboarding@resend.dev>`).
+3. In **Edge Functions → Secrets** set `RESEND_API_KEY` and `MAIL_FROM` (for example `TapStay <onboarding@resend.dev>`).
 
 The function loads the notification itself, sends it once (it marks `emailed_at`), and respects the host's email opt-out.
 

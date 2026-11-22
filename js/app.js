@@ -5,10 +5,10 @@ const root=document.getElementById("root");
 
 function saveSession(){
   if(state.view==="loading")return;
-  try{sessionStorage.setItem("lepni-session",JSON.stringify({view:state.view,bookingId:state.bookingId,pid:state.pid,o:{view:ostate.view,pid:ostate.pid,tab:ostate.tab,thread:ostate.thread}}))}catch(_){}
+  try{sessionStorage.setItem("tapstay-session",JSON.stringify({view:state.view,bookingId:state.bookingId,pid:state.pid,o:{view:ostate.view,pid:ostate.pid,tab:ostate.tab,thread:ostate.thread}}))}catch(_){}
 }
 function loadSession(){
-  try{return JSON.parse(sessionStorage.getItem("lepni-session")||"null")}catch(_){return null}
+  try{return JSON.parse(sessionStorage.getItem("tapstay-session")||"null")}catch(_){return null}
 }
 function go(view,extra){Object.assign(state,{view},extra||{});render();window.scrollTo(0,0)}
 function goOwner(patch){Object.assign(ostate,{bellOpen:false,flash:""},patch);state.view="owner";render();window.scrollTo(0,0)}
@@ -30,14 +30,14 @@ function render(){
   if(state.view!=="guest"&&state.view!=="preview"){theme=structuredClone(DEFAULT_THEME);applyTheme()}
 
   switch(state.view){
-    case "loading":root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">lepni.me</b></div><p class="hint" style="padding-top:40px" role="status">…</p></div>`;return;
-    case "guest-code":root.innerHTML=renderGuestCode();document.title="lepni.me";break;
-    case "guest-details":root.innerHTML=renderGuestDetails(b);document.title="lepni.me";break;
-    case "guest":{const p=store.property(b.propertyId);root.innerHTML=renderGuestPage(p,b,false);afterGuestPage(p);document.title=contentFor(p,state.lang).c.name+" · lepni.me";break}
+    case "loading":root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">TapStay</b></div><p class="hint" style="padding-top:40px" role="status">…</p></div>`;return;
+    case "guest-code":root.innerHTML=renderGuestCode();document.title="TapStay";break;
+    case "guest-details":root.innerHTML=renderGuestDetails(b);document.title="TapStay";break;
+    case "guest":{const p=store.property(b.propertyId);root.innerHTML=renderGuestPage(p,b,false);afterGuestPage(p);document.title=contentFor(p,state.lang).c.name+" · TapStay";break}
     case "preview":{const p=store.property(state.pid);root.innerHTML=renderGuestPage(p,null,true);afterGuestPage(p);document.title=H("preview")+" · "+p.name;if(state.editorOpen)toggleEditor(true);break}
-    case "owner-login":root.innerHTML=renderOwnerLogin();document.title=H("loginH")+" · lepni.me";break;
-    case "owner":root.innerHTML=renderOwner();document.title=H("titleDash")+" · lepni.me";afterOwner();break;
-    default:state.view="landing";root.innerHTML=renderLanding();document.title="lepni.me";
+    case "owner-login":root.innerHTML=renderOwnerLogin();document.title=H("loginH")+" · TapStay";break;
+    case "owner":root.innerHTML=renderOwner();document.title=H("titleDash")+" · TapStay";afterOwner();break;
+    default:state.view="landing";root.innerHTML=renderLanding();document.title="TapStay";
   }
   saveSession();
 }
@@ -71,7 +71,7 @@ function onOwnerChange(kind,n){
   if(kind==="notification"&&n){
     const text=notifText(n);
     toast(text);
-    if("Notification" in window&&Notification.permission==="granted"){try{new Notification("lepni.me",{body:text,tag:n.id})}catch(_){}}
+    if("Notification" in window&&Notification.permission==="granted"){try{new Notification("TapStay",{body:text,tag:n.id})}catch(_){}}
   }
   if(state.view!=="owner")return;
   rerenderOwnerTop();
@@ -150,7 +150,7 @@ document.addEventListener("change",async e=>{
   const t=e.target;
   try{
     if(t.id==="lang-sel"){
-      state.lang=t.value;try{localStorage.setItem("lepni-lang",t.value)}catch(_){}
+      state.lang=t.value;try{localStorage.setItem("tapstay-lang",t.value)}catch(_){}
       if(!ed.hidden)renderEditor();
       render();document.getElementById("lang-sel")?.focus();
       if(store.owner())store.setOwnerPref("lang",t.value).catch(()=>{});
@@ -247,7 +247,7 @@ document.addEventListener("submit",async e=>{
 /* ---------- boot ---------- */
 async function boot(){
   if(!backendReady){
-    root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">lepni.me</b></div><main class="landing"><h1>Backend not configured</h1><p class="place">Add your Supabase project URL and anon key to <code>js/config.js</code>. See README.md.</p></main></div>`;
+    root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">TapStay</b></div><main class="landing"><h1>Backend not configured</h1><p class="place">Add your Supabase project URL and anon key to <code>js/config.js</code>. See README.md.</p></main></div>`;
     return;
   }
   render();

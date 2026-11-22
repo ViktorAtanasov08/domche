@@ -6,7 +6,7 @@ function langPicker(){
 }
 
 function renderLanding(){
-  return `<div class="wrap"><div class="gtop"><b class="brand">lepni.me</b>${langPicker()}</div>
+  return `<div class="wrap"><div class="gtop"><b class="brand">TapStay</b>${langPicker()}</div>
   <main class="landing"><h1>${esc(L("tagline"))}</h1>
     <div class="choices">
       <button class="choice" data-action="choose-guest"><b>${esc(L("iAmGuest"))}</b><span>${esc(L("iAmGuestSub"))}</span></button>
@@ -101,7 +101,7 @@ function renderGuestPage(p,b,preview){
   const nav=pro?secs.filter(([k])=>NAV_KEYS.includes(k)):[];
   const top=preview
     ?`<div class="gtop"><div class="row-gap"><button class="linkbtn" data-action="back-dash">${HE("dashboard")}</button><button class="open-ed" id="open-ed" aria-expanded="false" aria-controls="ed"><i aria-hidden="true"></i>${HE("design")}</button></div>${langPicker()}</div>`
-    :`<div class="gtop"><b class="brand">lepni.me</b><div class="row-gap">${langPicker()}<button class="linkbtn" data-action="leave">${e(L("leave"))}</button></div></div>`;
+    :`<div class="gtop"><b class="brand">TapStay</b><div class="row-gap">${langPicker()}<button class="linkbtn" data-action="leave">${e(L("leave"))}</button></div></div>`;
   const initial=([...(c.name||"").trim().split(/\s+/).pop()||""][0]||"").toUpperCase();
 
   return `<div class="wrap">${top}<main>
@@ -112,7 +112,7 @@ function renderGuestPage(p,b,preview){
     ${b?`<p class="stay"><b>${e(L("stay"))}:</b> ${e(fmtDay(b.checkIn,state.lang))} – ${e(fmtDay(b.checkOut,state.lang))}</p>`:""}
     ${nav.length>1?`<nav class="nav">${nav.map(([k])=>`<a href="#${k}">${e(L("nav_"+k))}</a>`).join("")}</nav>`:""}
     ${secs.map(s=>s[1]).join("")}
-    <footer><span>${e(L("sign"))}: ${e(p.signId)}</span><span>${e(L("powered"))} <b>lepni.me</b></span></footer>
+    <footer><span>${e(L("sign"))}: ${e(p.signId)}</span><span>${e(L("powered"))} <b>TapStay</b></span></footer>
   </main></div>`;
 }
 

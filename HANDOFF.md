@@ -1,6 +1,6 @@
-# lepni.me — handoff
+# TapStay — handoff
 
-Working name only: "lepni.me" is a placeholder and will be renamed (see "Rename checklist").
+Product name: **TapStay** (renamed from the placeholder "lepni.me"; see section 8 for the domain situation).
 
 ## 1. What this is
 
@@ -37,7 +37,7 @@ Run locally: `python -m http.server 8765` in the repo root, open http://localhos
 
 ## 3. Backend design (the part to understand before changing anything)
 
-**Two Supabase auth sessions in one browser:** `sbHost` (storage key `lepni-host`, real email login) and `sbGuest` (storage key `lepni-guest`, anonymous session). They are separate so a host tab and a guest tab can run side by side.
+**Two Supabase auth sessions in one browser:** `sbHost` (storage key `tapstay-host`, real email login) and `sbGuest` (storage key `tapstay-guest`, anonymous session). They are separate so a host tab and a guest tab can run side by side.
 
 **Guests are anonymous users.** `claim_booking(code)` links the anonymous user to a booking in `booking_guests`. Everything a guest may read is gated by `is_booking_member()`.
 
@@ -56,7 +56,7 @@ Run locally: `python -m http.server 8765` in the repo root, open http://localhos
 ## 4. Current state of the live project (owner's Supabase project)
 
 - Project ref `xjqckusyprbyvbbgnxic` (region eu-west-1). Migrations 0001–0004 are applied. Edge function `notify-email` is deployed; secrets `MAIL_FROM` and `RESEND_API_KEY` are set.
-- Auth: anonymous sign-ins ON, email sign-in ON, Site URL `http://localhost:8765`, custom SMTP = Resend (`smtp.resend.com:465`, user `resend`, sender `lepni.me <onboarding@resend.dev>`), email rate limit 30/hour.
+- Auth: anonymous sign-ins ON, email sign-in ON, Site URL `http://localhost:8765`, custom SMTP = Resend (`smtp.resend.com:465`, user `resend`, sender `TapStay <onboarding@resend.dev>`), email rate limit 30/hour.
 - Data API is enabled; "auto-grant new tables" and "auto-RLS" were left OFF, which is why migration `0003` grants table privileges explicitly.
 - Contains test data (property "Test Seeblick", one booking, two chat messages).
 
@@ -117,9 +117,15 @@ Tested (one browser tab as host, one as guest):
 - Hosting: the app is static files. Deploy (Cloudflare Pages / Netlify / Vercel / GitHub Pages), then update Site URL and Redirect URLs.
 - Automated tests. None exist.
 
-## 8. Rename checklist
+## 8. Naming and domain
 
-Search for `lepni` (case-insensitive) and update: brand and footer strings in `js/i18n.js`, `js/guest.js`, `js/owner.js`, `js/app.js` (page titles, browser-notification title), `index.html`, `supabase/functions/notify-email/index.ts` (subjects), `README.md`; localStorage/storage keys `lepni-*` in `js/store.js` and `js/app.js` (renaming logs people out, fine before launch); Supabase SMTP sender name; the `MAIL_FROM` secret; the GitHub repo name. Gmail auto-links the text "lepni.me" in emails because `.me` looks like a domain, so avoid a name that looks like a URL you don't own.
+The product was renamed from the placeholder "lepni.me" to **TapStay**. Done: page titles, brand and footer text, browser-notification title, email subjects and footers, storage keys (`tapstay-*`), `window.TAPSTAY_CONFIG`, the Supabase SMTP sender name and the `MAIL_FROM` secret.
+
+Still to do:
+- **Domain:** not registered yet. `tapstay.com` is already taken (someone else owns it, so check who and what they do before committing to the name, including trademark searches in your target countries). On 21 Nov 2026 `tapstay.org` ($16) and `tapstay.net` ($19) were available; availability changes, so recheck at a registrar.
+- **Resend:** verify the chosen domain, then change `MAIL_FROM` and the SMTP sender email to an address on it.
+- **GitHub repo** is still called `lepni-me`; rename it when convenient (GitHub redirects the old URL).
+- The Supabase organization and project are still named `lepni-me`; this is cosmetic.
 
 ## 9. Repository
 

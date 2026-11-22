@@ -1,24 +1,24 @@
 // Emails a host about one notification. The database trigger sends only the notification id;
 // this function loads it with the service role, sends it once, and marks it emailed — so a stray call can't send anything new.
-// Secrets: RESEND_API_KEY, MAIL_FROM (e.g. "lepni.me <onboarding@resend.dev>").
+// Secrets: RESEND_API_KEY, MAIL_FROM (e.g. "TapStay <onboarding@resend.dev>").
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 type Lang = { subject: string; message: string; registered: string; footer: string };
 const T: Record<string, Lang> = {
-  en: { subject: "lepni.me: new notification", message: "New message from {name} ({prop}): {text}", registered: "{name} filled in their details for “{prop}” ({from} – {to}).", footer: "Open your lepni.me dashboard to reply." },
-  bg: { subject: "lepni.me: ново известие", message: "Ново съобщение от {name} ({prop}): {text}", registered: "{name} попълни данните си за „{prop}“ ({from} – {to}).", footer: "Отворете таблото си в lepni.me, за да отговорите." },
-  de: { subject: "lepni.me: neue Benachrichtigung", message: "Neue Nachricht von {name} ({prop}): {text}", registered: "{name} hat die Angaben für „{prop}“ ausgefüllt ({from} – {to}).", footer: "Öffne deine lepni.me-Übersicht, um zu antworten." },
-  es: { subject: "lepni.me: nueva notificación", message: "Nuevo mensaje de {name} ({prop}): {text}", registered: "{name} completó sus datos para «{prop}» ({from} – {to}).", footer: "Abre tu panel de lepni.me para responder." },
-  fr: { subject: "lepni.me : nouvelle notification", message: "Nouveau message de {name} ({prop}) : {text}", registered: "{name} a rempli ses coordonnées pour « {prop} » ({from} – {to}).", footer: "Ouvrez votre tableau de bord lepni.me pour répondre." },
-  it: { subject: "lepni.me: nuova notifica", message: "Nuovo messaggio da {name} ({prop}): {text}", registered: "{name} ha compilato i dati per «{prop}» ({from} – {to}).", footer: "Apri il tuo pannello lepni.me per rispondere." },
-  pt: { subject: "lepni.me: nova notificação", message: "Nova mensagem de {name} ({prop}): {text}", registered: "{name} preencheu os dados para «{prop}» ({from} – {to}).", footer: "Abra o seu painel lepni.me para responder." },
-  ru: { subject: "lepni.me: новое уведомление", message: "Новое сообщение от {name} ({prop}): {text}", registered: "{name} заполнил(а) данные для «{prop}» ({from} – {to}).", footer: "Откройте панель lepni.me, чтобы ответить." },
-  zh: { subject: "lepni.me：新通知", message: "来自 {name} 的新消息（{prop}）：{text}", registered: "{name} 已为“{prop}”填写信息（{from} – {to}）。", footer: "打开 lepni.me 控制台进行回复。" },
-  ar: { subject: "lepni.me: إشعار جديد", message: "رسالة جديدة من {name} ({prop}): {text}", registered: "ملأ {name} بياناته لـ «{prop}» ({from} – {to}).", footer: "افتح لوحة تحكم lepni.me للرد." },
-  tr: { subject: "lepni.me: yeni bildirim", message: "{name} kişisinden yeni mesaj ({prop}): {text}", registered: "{name}, «{prop}» için bilgilerini doldurdu ({from} – {to}).", footer: "Yanıtlamak için lepni.me panelinizi açın." },
-  el: { subject: "lepni.me: νέα ειδοποίηση", message: "Νέο μήνυμα από {name} ({prop}): {text}", registered: "Ο/Η {name} συμπλήρωσε τα στοιχεία για «{prop}» ({from} – {to}).", footer: "Ανοίξτε τον πίνακα lepni.me για να απαντήσετε." },
+  en: { subject: "TapStay: new notification", message: "New message from {name} ({prop}): {text}", registered: "{name} filled in their details for “{prop}” ({from} – {to}).", footer: "Open your TapStay dashboard to reply." },
+  bg: { subject: "TapStay: ново известие", message: "Ново съобщение от {name} ({prop}): {text}", registered: "{name} попълни данните си за „{prop}“ ({from} – {to}).", footer: "Отворете таблото си в TapStay, за да отговорите." },
+  de: { subject: "TapStay: neue Benachrichtigung", message: "Neue Nachricht von {name} ({prop}): {text}", registered: "{name} hat die Angaben für „{prop}“ ausgefüllt ({from} – {to}).", footer: "Öffne deine TapStay-Übersicht, um zu antworten." },
+  es: { subject: "TapStay: nueva notificación", message: "Nuevo mensaje de {name} ({prop}): {text}", registered: "{name} completó sus datos para «{prop}» ({from} – {to}).", footer: "Abre tu panel de TapStay para responder." },
+  fr: { subject: "TapStay : nouvelle notification", message: "Nouveau message de {name} ({prop}) : {text}", registered: "{name} a rempli ses coordonnées pour « {prop} » ({from} – {to}).", footer: "Ouvrez votre tableau de bord TapStay pour répondre." },
+  it: { subject: "TapStay: nuova notifica", message: "Nuovo messaggio da {name} ({prop}): {text}", registered: "{name} ha compilato i dati per «{prop}» ({from} – {to}).", footer: "Apri il tuo pannello TapStay per rispondere." },
+  pt: { subject: "TapStay: nova notificação", message: "Nova mensagem de {name} ({prop}): {text}", registered: "{name} preencheu os dados para «{prop}» ({from} – {to}).", footer: "Abra o seu painel TapStay para responder." },
+  ru: { subject: "TapStay: новое уведомление", message: "Новое сообщение от {name} ({prop}): {text}", registered: "{name} заполнил(а) данные для «{prop}» ({from} – {to}).", footer: "Откройте панель TapStay, чтобы ответить." },
+  zh: { subject: "TapStay：新通知", message: "来自 {name} 的新消息（{prop}）：{text}", registered: "{name} 已为“{prop}”填写信息（{from} – {to}）。", footer: "打开 TapStay 控制台进行回复。" },
+  ar: { subject: "TapStay: إشعار جديد", message: "رسالة جديدة من {name} ({prop}): {text}", registered: "ملأ {name} بياناته لـ «{prop}» ({from} – {to}).", footer: "افتح لوحة تحكم TapStay للرد." },
+  tr: { subject: "TapStay: yeni bildirim", message: "{name} kişisinden yeni mesaj ({prop}): {text}", registered: "{name}, «{prop}» için bilgilerini doldurdu ({from} – {to}).", footer: "Yanıtlamak için TapStay panelinizi açın." },
+  el: { subject: "TapStay: νέα ειδοποίηση", message: "Νέο μήνυμα από {name} ({prop}): {text}", registered: "Ο/Η {name} συμπλήρωσε τα στοιχεία για «{prop}» ({from} – {to}).", footer: "Ανοίξτε τον πίνακα TapStay για να απαντήσετε." },
 };
 const fill = (s: string, p: Record<string, unknown>) => s.replace(/\{(\w+)\}/g, (_, k) => String(p?.[k] ?? ""));
 

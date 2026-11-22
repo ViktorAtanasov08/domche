@@ -1,4 +1,4 @@
--- lepni.me schema. Run once in the Supabase SQL editor (or `supabase db push`).
+-- TapStay schema. Run once in the Supabase SQL editor (or `supabase db push`).
 create extension if not exists unaccent with schema extensions;
 create extension if not exists pgcrypto with schema extensions;
 

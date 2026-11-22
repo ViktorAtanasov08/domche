@@ -32,7 +32,7 @@ const TZ_LANG={
   "Europe/Istanbul":"tr","Asia/Istanbul":"tr"
 };
 function detectLang(){
-  try{const s=localStorage.getItem("lepni-lang");if(s&&I18N[s])return s}catch(_){}
+  try{const s=localStorage.getItem("tapstay-lang");if(s&&I18N[s])return s}catch(_){}
   try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(TZ_LANG[tz])return TZ_LANG[tz]}catch(_){}
   for(const l of navigator.languages||[navigator.language||"en"]){const c=String(l).slice(0,2).toLowerCase();if(I18N[c])return c}
   return "en";
