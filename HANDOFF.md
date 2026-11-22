@@ -29,8 +29,10 @@ js/editor.js                   theme editor (presets, colors, contrast warnings)
 js/guest.js                    landing, code entry, details form, guest page, chat
 js/owner.js                    host login, dashboard, tabs (overview/bookings/chat/notes/customize)
 js/app.js                      router, event handling, boot, session restore
-supabase/migrations/0001..0004 database (apply in order)
+supabase/migrations/0001..0005 database (apply in order)
 supabase/functions/notify-email/index.ts   emails a host about a notification
+_headers                       security headers (Cloudflare Pages / Netlify format)
+404.html, favicon.svg          not-found page and icon
 ```
 
 Run locally: `python -m http.server 8765` in the repo root, open http://localhost:8765.
@@ -55,7 +57,7 @@ Run locally: `python -m http.server 8765` in the repo root, open http://localhos
 
 ## 4. Current state of the live project (owner's Supabase project)
 
-- Project ref `xjqckusyprbyvbbgnxic` (region eu-west-1). Migrations 0001–0004 are applied. Edge function `notify-email` is deployed; secrets `MAIL_FROM` and `RESEND_API_KEY` are set.
+- Project ref `xjqckusyprbyvbbgnxic` (region eu-west-1). Migrations 0001–0005 are applied. Edge function `notify-email` is deployed; secrets `MAIL_FROM` and `RESEND_API_KEY` are set.
 - Auth: anonymous sign-ins ON, email sign-in ON, Site URL `http://localhost:8765`, custom SMTP = Resend (`smtp.resend.com:465`, user `resend`, sender `TapStay <onboarding@resend.dev>`), email rate limit 30/hour.
 - Data API is enabled; "auto-grant new tables" and "auto-RLS" were left OFF, which is why migration `0003` grants table privileges explicitly.
 - Contains test data (property "Test Seeblick", one booking, two chat messages).
@@ -65,7 +67,7 @@ Run locally: `python -m http.server 8765` in the repo root, open http://localhos
 ## 5. Setting up your own project
 
 1. Create a Supabase project. Leave "Enable Data API" on.
-2. SQL Editor: run `supabase/migrations/0001_init.sql`, `0002`, `0003`, then `0004`. **Before running 0004**, replace the project URL and the anon key inside `queue_notification_email()` with yours.
+2. SQL Editor: run `supabase/migrations/0001_init.sql`, `0002`, `0003`, `0004`, then `0005`. **Before running 0004**, replace the project URL and the anon key inside `queue_notification_email()` with yours.
 3. Authentication → Sign In / Providers: turn on **Allow anonymous sign-ins**.
 4. Authentication → URL Configuration: set Site URL to where you host the app; add `http://localhost:8765` to Redirect URLs for local work.
 5. Authentication → Emails → SMTP Settings: Resend (host `smtp.resend.com`, port `465`, user `resend`, password = Resend API key, sender name + email).
@@ -88,23 +90,26 @@ Tested (one browser tab as host, one as guest):
 - chat both directions, live; bell count + notifications; a notification email arrived in Gmail
 - guest session cannot read secrets, owner legal name, profiles, notifications, cannot post as host, cannot edit bookings or create properties
 - language detection and the host login page in en/de/zh/ar (RTL mirrors)
+- login email and notification email both arrive through Resend (after key replacement too)
+- migration 0005: the `plan` column is no longer updatable by hosts (checked with `has_column_privilege`); 8 wrong booking codes in 15 minutes lock that guest session out, a correct code is refused while locked, and the message is translated
+- guest page, QR code, chat and Supabase calls all work with the `_headers` Content-Security-Policy applied (tested through a local server that applies the same headers); the 404 page returns a real 404
 
 **Not tested yet — please test first:**
 - ownership document upload to storage and the mismatch / not-found paths
-- notes add/edit/delete, section toggles, plan toggle, saving a theme and a guest seeing it (against Supabase; all worked before the backend existed)
+- notes add/edit/delete, section toggles, saving a theme and a guest seeing it (against Supabase; all worked before the backend existed)
+- the read-only plan card in the host dashboard (checked only by rendering the function with sample data, not signed in)
 - saving the Airbnb link
-- manual booking-code entry with a valid code (only an invalid code was tested)
-- the Supabase login email through Resend (the request returned 200 but delivery was not confirmed)
+- manual booking-code entry with a valid code (invite-link entry works; typing a valid code by hand was not tried)
 - browser notification permission flow; phone layouts of the host dashboard; sign out / sign in persistence
 
 ## 7. Known gaps, risks and decisions for you
 
 **Before real users**
 1. **Rename** (see checklist) and get a **domain**; verify it in Resend and change the sender. `onboarding@resend.dev` only delivers to the Resend account owner's own address.
-2. **Rotate secrets that appeared in chat logs during development:** the Resend API key, and the Supabase `service_role` key (used once locally for an admin action). Project Settings → API Keys. The anon key is public by design.
-3. **Plan toggle is host-editable.** `plan` is in the host's updatable columns (`grant update (...)` in 0001). Remove it before adding billing; make plan changes server-side only.
+2. **Rotate secrets that appeared in chat logs during development.** The Resend key was replaced once, but the replacement was also shown in chat: create one more and paste it straight into Edge Function Secrets (`RESEND_API_KEY`) and Authentication → SMTP Settings (password). The old `sb_secret_…` key was deleted. The legacy `service_role` JWT is still valid; cancelling it means rotating the JWT secret (Project Settings → JWT Keys), which also changes the anon key and signs everyone out. After that, update the anon key in `js/config.js` and inside `queue_notification_email()` (migration 0004) and re-test the notification email. The anon key is public by design.
+3. **Plan is locked** (migration 0005): hosts cannot change it. Change plans with SQL, `update public.properties set plan = 'basic' where id = '<property id>';`, or later from a billing webhook. New properties default to `pro` (table default).
 4. **Privacy/GDPR:** the app stores guest name/email/phone and ownership documents. Needs a privacy policy, retention/deletion rules, data-processing agreements (Supabase, Resend). Region is Ireland.
-5. **Abuse protection:** guests are anonymous users. Consider captcha on anonymous sign-in and throttling failed `claim_booking` attempts (codes are 6 chars from a 31-letter alphabet).
+5. **Abuse protection:** wrong booking-code guesses are throttled per guest session (migration 0005: 8 misses in 15 minutes). An attacker can start new anonymous sessions, but Supabase limits anonymous sign-ins per IP and codes come from 31^6 combinations. Still open: captcha on anonymous sign-in (Authentication → Attack Protection) and an IP-level limit at your CDN.
 6. Host-written content is stored as free JSON (`content`, `notes`); size limits are not enforced in the database.
 
 **Product work that is not done**
@@ -114,7 +119,7 @@ Tested (one browser tab as host, one as guest):
 - Automatic translation of host-written text (guests currently see it in the host's language with a note).
 - Billing for Basic/Pro (Basic hides everything except Wi‑Fi, contact and chat).
 - Real photos (banner and step photos are placeholders); no image uploads for properties.
-- Hosting: the app is static files. Deploy (Cloudflare Pages / Netlify / Vercel / GitHub Pages), then update Site URL and Redirect URLs.
+- Hosting: the app is static files and is ready to deploy (see section 10).
 - Automated tests. None exist.
 
 ## 8. Naming and domain
@@ -130,3 +135,14 @@ Still to do:
 ## 9. Repository
 
 Private GitHub repo `ViktorAtanasov08/tapstay` (`git clone https://github.com/ViktorAtanasov08/tapstay.git`). Ask the owner to add you as a collaborator rather than sending zips back and forth.
+
+## 10. Deploying
+
+There is no build step; publish the repo root.
+
+1. **Host:** Cloudflare Pages or Netlify (both read the `_headers` file as is). Connect the GitHub repo, leave the build command empty, set the output directory to `/` (the repo root). GitHub Pages and Vercel ignore `_headers`, so you would have to set the same headers in their own config.
+2. **Domain:** attach your domain at the host, then in Supabase → Authentication → URL Configuration set **Site URL** to `https://<your domain>` and add it to **Redirect URLs**.
+3. **`_headers` contains a strict Content-Security-Policy** that names the Supabase project host (`xjqckusyprbyvbbgnxic.supabase.co`, https and wss). If you use a different Supabase project, change both entries. It also allows only `cdn.jsdelivr.net` and `cdnjs.cloudflare.com` for scripts and Google Fonts for styles and fonts; if you add another external resource it will be blocked until you list it. `Referrer-Policy: no-referrer` is deliberate, so booking codes never leak through the referrer.
+4. **404.html** is served automatically for unknown paths; guest links are `https://<domain>/?b=<code>` and the code is removed from the address bar on load.
+5. **Not done:** a social-preview image (`og:image` needs an absolute URL on your domain), a `robots.txt`, and `noindex` for the pilot. Add `<meta name="robots" content="noindex">` to `index.html` if you don't want the start page indexed yet.
+6. After deploying, send a test email, open a real invite link on a phone, and check the browser console for blocked resources.

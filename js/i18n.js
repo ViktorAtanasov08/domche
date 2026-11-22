@@ -17,6 +17,22 @@ el:{tagline:"Ό,τι χρειάζεστε για τη διαμονή σας, σ�
 bg:{tagline:"Всичко за престоя ви на едно място.",iAmGuest:"Аз съм гост",iAmGuestSub:"Имам код или линк за резервация",iAmOwner:"Аз съм домакин",iAmOwnerSub:"Притежавам или управлявам Airbnb",codeH:"Въведете кода за резервация",codeP:"Домакинът ви е изпратил код или линк.",codeLabel:"Код за резервация",cont:"Продължи",codeInvalid:"Този код не е намерен. Проверете го с домакина.",back:"Назад",detailsH:"Вашите данни",detailsP:"Домакинът се нуждае от тях преди пристигането ви.",fullName:"Име и фамилия",email:"Имейл",phone:"Телефон",guestsN:"Брой гости",saveDetails:"Запази и продължи",privacy:"Само домакинът вижда тези данни.",language:"Език",leave:"Изход",stay:"Вашият престой",verified:"Потвърден собственик",hostLang:"Част от информацията е на езика, на който я е написал домакинът.",nav_wifi:"Wi‑Fi",nav_arrive:"Пристигане",nav_appl:"Уреди",nav_notes:"Бележки",nav_where:"Къде е…",nav_rules:"Правила",nav_tips:"Препоръки",nav_chat:"Чат",wifiL:"Интернет",wifiH:"Свържете се с Wi‑Fi",ssid:"Мрежа",pass:"Парола",copy:"Копирай",copied:"Копирано",copyFail:"Маркирано – копирайте ръчно",qr:"Насочете камерата към кода и телефонът ще се свърже без писане.",qrFail:"QR кодът не е наличен",contactL:"Вашият домакин",call:"Обади се",wa:"WhatsApp",arriveL:"Пристигане и напускане",arriveH:"Как да влезете",checkIn:"Настаняване",checkOut:"Напускане",from:"от {t}",until:"до {t}",doorCode:"Код за вратата:",show:"Покажи кода",codeLater:"Кодът се показва по време на резервацията, от часа на настаняване.",park:"Паркиране",applL:"Как се ползва",applH:"Уреди",notesL:"От домакина",notesH:"Бележки",whereL:"Безопасност",whereH:"Къде е…",rulesL:"Съжителство",rulesH:"Правила на дома",wasteH:"Разделно събиране",sosH:"Спешни номера",tipsL:"Препоръчваме",tipsH:"Наблизо",chatL:"Чат на живо",chatH:"Пишете на домакина",chatPh:"Напишете съобщение…",chatSend:"Изпрати",chatEmpty:"Още няма съобщения. Питайте каквото искате за престоя.",chatPreview:"Чатът работи за гости с резервация.",review:"Хареса ли ви престоят? Отзивът много помага.",sign:"ID на табелката",powered:"Създадено с",upsell:"Тази страница използва безплатния план Basic.",demoCode:"Демо код:"}
 };
 
+const CODE_LOCKED={
+  en:"Too many wrong codes. Please wait a few minutes and try again.",
+  es:"Demasiados códigos incorrectos. Espera unos minutos e inténtalo de nuevo.",
+  fr:"Trop de codes incorrects. Patientez quelques minutes et réessayez.",
+  de:"Zu viele falsche Codes. Bitte warte ein paar Minuten und versuche es erneut.",
+  it:"Troppi codici errati. Attendi qualche minuto e riprova.",
+  pt:"Demasiados códigos errados. Aguarde alguns minutos e tente novamente.",
+  ru:"Слишком много неверных кодов. Подождите несколько минут и попробуйте снова.",
+  zh:"错误次数过多，请等待几分钟后再试。",
+  ar:"عدد كبير من الرموز الخاطئة. يرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
+  tr:"Çok fazla yanlış kod girdiniz. Lütfen birkaç dakika bekleyip tekrar deneyin.",
+  el:"Πάρα πολλοί λάθος κωδικοί. Περιμένετε λίγα λεπτά και δοκιμάστε ξανά.",
+  bg:"Твърде много грешни кодове. Изчакайте няколко минути и опитайте отново."
+};
+for(const l in CODE_LOCKED)I18N[l].codeLocked=CODE_LOCKED[l];
+
 function tr(lang,k){const d=I18N[lang];return d&&d[k]!=null?d[k]:I18N.en[k]}
 /* Time zone → main language spoken there. Used as the "location" signal without asking for GPS permission. */
 const TZ_LANG={

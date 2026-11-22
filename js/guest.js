@@ -19,7 +19,7 @@ function renderGuestCode(){
   <main class="landing"><h1>${esc(L("codeH"))}</h1><p class="place">${esc(L("codeP"))}</p>
     <form class="gform" id="f-code" novalidate>
       <label>${esc(L("codeLabel"))}<input id="code-in" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required value="${esc(state.code||"")}"${state.codeErr?' aria-invalid="true" aria-describedby="code-err"':""}></label>
-      ${state.codeErr?`<p class="err" id="code-err" role="alert">${esc(L("codeInvalid"))}</p>`:""}
+      ${state.codeErr?`<p class="err" id="code-err" role="alert">${esc(L(state.codeErr==="locked"?"codeLocked":"codeInvalid"))}</p>`:""}
       <button class="pbtn submit" style="padding:12px">${esc(L("cont"))}</button>
     </form></main></div>`;
 }

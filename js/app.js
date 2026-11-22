@@ -139,7 +139,6 @@ document.addEventListener("click",async e=>{
     case "o-note-del":
       if(confirm(H("confirmDel"))){await store.editProperty(ostate.pid,p=>{p.notes=p.notes.filter(n=>n.id!==d.id)});if(ostate.noteEdit===d.id)ostate.noteEdit=null;render()}
       break;
-    case "o-plan":await store.updateProperty(ostate.pid,{plan:d.plan});render();break;
   }
   }catch(err){fail(err)}
 });
@@ -176,7 +175,11 @@ document.addEventListener("submit",async e=>{
   switch(f.id){
     case "f-code":{
       if(btn)btn.disabled=true;
-      const bid=await store.claimBooking(v("code"));
+      let bid;
+      try{bid=await store.claimBooking(v("code"))}catch(err){
+        if(err.message==="too_many_attempts"){state.code=v("code");state.codeErr="locked";render();return}
+        throw err;
+      }
       if(!bid){state.code=v("code");state.codeErr=true;render();document.getElementById("code-in").focus();return}
       await enterGuest(bid);return;
     }
@@ -259,7 +262,11 @@ async function boot(){
 
   try{
     if(linkCode){
-      const bid=await store.claimBooking(linkCode);
+      let bid;
+      try{bid=await store.claimBooking(linkCode)}catch(err){
+        if(err.message==="too_many_attempts"){go("guest-code",{code:"",codeErr:"locked"});return}
+        throw err;
+      }
       if(bid){await enterGuest(bid);return}
       go("guest-code",{code:linkCode,codeErr:true});return;
     }

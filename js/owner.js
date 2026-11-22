@@ -206,7 +206,7 @@ function tabCustomize(p){
   const langs=Object.keys(p.content),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang,c=p.content[cl]||{},i=p.info;
   const langName=code=>(LANGS.find(l=>l[0]===code)||[code,code])[1];
   return `<div class="cols2"><div style="display:grid;gap:16px">
-    <div class="card"><h2>${HE("planH")}</h2><div class="opts"><button class="opt" data-action="o-plan" data-plan="basic" aria-pressed="${p.plan==="basic"}">Basic</button><button class="opt" data-action="o-plan" data-plan="pro" aria-pressed="${p.plan!=="basic"}">Pro</button></div>
+    <div class="card"><div class="ch"><h2>${HE("planH")}</h2><span class="badge b-mute">${p.plan==="basic"?"Basic":"Pro"}</span></div>
       <p class="muted small">${HE("planP")}</p></div>
     <div class="card"><h2>${HE("sectionsH")}</h2><p class="muted">${HE("sectionsP")}</p>
       ${SECTION_KEYS.map(k=>`<label class="chk"><input type="checkbox" data-sec="${k}"${p.sections[k]!==false?" checked":""}> ${HE("sec_"+k)}</label>`).join("")}</div>

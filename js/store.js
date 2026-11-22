@@ -22,7 +22,7 @@ const mapProperty=r=>({
 const mapBooking=r=>({id:r.id,propertyId:r.property_id,code:r.code,label:r.label,checkIn:r.check_in,checkOut:r.check_out,status:r.status,guest:r.guest,createdAt:r.created_at});
 const mapMessage=r=>({id:r.id,bookingId:r.booking_id,from:r.sender,text:r.body,at:r.created_at,readByOwner:r.read_by_owner});
 const mapNotif=r=>({id:r.id,text:r.text,kind:r.kind,params:r.params||{},pid:r.property_id,bid:r.booking_id,at:r.created_at,read:r.read,email:r.email});
-const PROP_COLS={name:"name",defaultLang:"default_lang",plan:"plan",info:"info",sections:"sections",notes:"notes",content:"content",theme:"theme",airbnb:"airbnb"};
+const PROP_COLS={name:"name",defaultLang:"default_lang",info:"info",sections:"sections",notes:"notes",content:"content",theme:"theme",airbnb:"airbnb"};
 
 const store={
   /* ---------- host auth ---------- */
