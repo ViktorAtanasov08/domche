@@ -124,9 +124,9 @@ The product was renamed from the placeholder "lepni.me" to **TapStay**. Done: pa
 Still to do:
 - **Domain:** not registered yet. `tapstay.com` is already taken (someone else owns it, so check who and what they do before committing to the name, including trademark searches in your target countries). On 21 Nov 2026 `tapstay.org` ($16) and `tapstay.net` ($19) were available; availability changes, so recheck at a registrar.
 - **Resend:** verify the chosen domain, then change `MAIL_FROM` and the SMTP sender email to an address on it.
-- **GitHub repo** is still called `lepni-me`; rename it when convenient (GitHub redirects the old URL).
+- The GitHub repo is now `ViktorAtanasov08/tapstay` (renamed from `lepni-me`; GitHub redirects the old URL).
 - The Supabase organization and project are still named `lepni-me`; this is cosmetic.
 
 ## 9. Repository
 
-Private GitHub repo `ViktorAtanasov08/lepni-me`. Ask the owner to add you as a collaborator rather than sending zips back and forth.
+Private GitHub repo `ViktorAtanasov08/tapstay` (`git clone https://github.com/ViktorAtanasov08/tapstay.git`). Ask the owner to add you as a collaborator rather than sending zips back and forth.
