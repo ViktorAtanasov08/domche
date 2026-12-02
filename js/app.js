@@ -30,7 +30,7 @@ function render(){
   if(state.view!=="guest"&&state.view!=="preview"){theme=structuredClone(DEFAULT_THEME);applyTheme()}
 
   switch(state.view){
-    case "loading":root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">TapStay</b></div><p class="hint" style="padding-top:40px" role="status">…</p></div>`;return;
+    case "loading":root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b></div><p class="hint" style="padding-top:40px" role="status">…</p></div>`;return;
     case "guest-code":root.innerHTML=renderGuestCode();document.title="TapStay";break;
     case "guest-details":root.innerHTML=renderGuestDetails(b);document.title="TapStay";break;
     case "guest":{const p=store.property(b.propertyId);root.innerHTML=renderGuestPage(p,b,false);afterGuestPage(p);document.title=contentFor(p,state.lang).c.name+" · TapStay";break}
@@ -41,7 +41,32 @@ function render(){
   }
   saveSession();
 }
-function afterOwner(){const m=document.getElementById("o-msgs");if(m)m.scrollTop=m.scrollHeight}
+function afterOwner(){
+  const m=document.getElementById("o-msgs");if(m)m.scrollTop=m.scrollHeight;
+  const t=document.getElementById("ctrack");if(t&&!t.dataset.wired){t.dataset.wired="1";
+    t.addEventListener("scroll",()=>{clearTimeout(t._st);t._st=setTimeout(carouselSync,80)},{passive:true});
+    t.addEventListener("keydown",e=>{if(e.target!==t)return;const rtl=getComputedStyle(t).direction==="rtl";
+      if(e.key==="ArrowRight"){e.preventDefault();carouselStep(rtl?-1:1)}else if(e.key==="ArrowLeft"){e.preventDefault();carouselStep(rtl?1:-1)}});
+    carouselSync()}
+}
+function carouselStride(t){
+  const c=t.children[0];if(!c)return 1;
+  return c.getBoundingClientRect().width+(parseFloat(getComputedStyle(t).columnGap)||0);
+}
+function carouselSync(){
+  const t=document.getElementById("ctrack"),pos=document.getElementById("cpos");if(!t)return;
+  const n=store.propertiesOf().length,x=Math.abs(t.scrollLeft),max=t.scrollWidth-t.clientWidth;
+  const atEnd=max-x<4,atStart=x<4;
+  const i=Math.min(Math.round(x/carouselStride(t)),Math.max(n-1,0));
+  if(pos)pos.textContent=n?H("slideOf",{i:i+1,n}):"";
+  document.querySelectorAll("[data-action=c-prev]").forEach(b=>b.disabled=atStart);
+  document.querySelectorAll("[data-action=c-next]").forEach(b=>b.disabled=atEnd);
+}
+function carouselStep(dir){
+  const t=document.getElementById("ctrack");if(!t)return;
+  const rtl=getComputedStyle(t).direction==="rtl";
+  t.scrollBy({left:dir*(rtl?-1:1)*carouselStride(t),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
 
 function rerenderOwnerTop(){const t=document.getElementById("otop");if(t)t.outerHTML=renderOwnerTop()}
 function rerenderOwnerTab(){
@@ -127,8 +152,13 @@ document.addEventListener("click",async e=>{
     case "o-notif":if(store.property(d.pid))goOwner({view:"property",pid:d.pid,tab:d.bid?"chat":"overview",thread:d.bid||null});break;
     case "o-list":goOwner({view:"list"});break;
     case "o-add":goOwner({view:"add"});break;
+    case "o-plans":goOwner({view:"plans"});break;
+    case "o-upgrade":a.disabled=true;try{await store.requestUpgrade();toast(H("upgradeSent"))}finally{render()}break;
+    case "o-cover-remove":a.disabled=true;try{await store.removeCover(ostate.pid)}finally{render()}break;
+    case "c-prev":case "c-next":carouselStep(d.action==="c-next"?1:-1);break;
     case "o-open":goOwner({view:"property",pid:d.pid,tab:"overview",newRes:null,noteEdit:null,contentLang:null});break;
     case "o-tab":
+      if((d.tab==="theme")&&!store.isPro()){goOwner({view:"plans"});break}
       if(d.tab==="theme"){state.editorOpen=true;go("preview",{pid:ostate.pid});break}
       goOwner({tab:d.tab,newRes:null,noteEdit:null});break;
     case "o-preview":state.editorOpen=false;go("preview",{pid:ostate.pid});break;
@@ -196,10 +226,23 @@ document.addEventListener("submit",async e=>{
       try{await store.sendLoginLink(email,name);ostate.linkSent=email}finally{ostate.busy=false;render()}
       return;
     }
+    case "o-cover-form":{
+      const file=f.elements.photo.files[0],err=document.getElementById("cover-err");
+      const okType=["image/jpeg","image/png","image/webp"].includes(file?.type);
+      if(!file||!okType||file.size>10*1024*1024){err.textContent=H(!file?"pickFile":!okType?"coverBad":"tooBig");err.hidden=false;return}
+      ostate.busy=true;if(btn){btn.disabled=true;btn.textContent=H("uploading")}
+      let bad=false;
+      try{await store.uploadCover(ostate.pid,file)}catch(x){if(x.message!=="bad_type")throw x;bad=true}
+      finally{ostate.busy=false;render()}
+      if(bad){const e2=document.getElementById("cover-err");if(e2){e2.textContent=H("coverBad");e2.hidden=false}}
+      return;
+    }
     case "o-add-form":{
       const data={name:v("name"),address:v("address"),legalName:v("legalName"),lang:v("lang")};
       ostate.checking=true;render();
-      try{const p=await store.createProperty(data);goOwner({view:"property",pid:p.id,tab:"overview"})}finally{ostate.checking=false;if(ostate.view==="add")render()}
+      try{const p=await store.createProperty(data);goOwner({view:"property",pid:p.id,tab:"overview"})}
+      catch(x){if(x.message==="plan_limit"){ostate.checking=false;goOwner({view:"plans"});toast(H("limitReached"));return}throw x}
+      finally{ostate.checking=false;if(ostate.view==="add")render()}
       return;
     }
     case "o-doc-form":{
@@ -250,7 +293,7 @@ document.addEventListener("submit",async e=>{
 /* ---------- boot ---------- */
 async function boot(){
   if(!backendReady){
-    root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">TapStay</b></div><main class="landing"><h1>Backend not configured</h1><p class="place">Add your Supabase project URL and anon key to <code>js/config.js</code>. See README.md.</p></main></div>`;
+    root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b></div><main class="landing"><h1>Backend not configured</h1><p class="place">Add your Supabase project URL and anon key to <code>js/config.js</code>. See README.md.</p></main></div>`;
     return;
   }
   render();
@@ -271,9 +314,9 @@ async function boot(){
       go("guest-code",{code:linkCode,codeErr:true});return;
     }
     const host=await store.hostSession();
-    if(host&&(fromLoginLink||saved?.view==="owner"||saved?.view==="preview")){
+    if(host&&(fromLoginLink||["owner","preview","owner-login"].includes(saved?.view))){
       if(saved?.view==="preview")Object.assign(state,{view:"preview",pid:saved.pid});
-      await enterOwner(host,fromLoginLink?{view:"list"}:{});return;
+      await enterOwner(host,fromLoginLink||saved?.view==="owner-login"?{view:"list"}:{});return;
     }
     if(saved?.bookingId&&(saved.view==="guest"||saved.view==="guest-details")){await enterGuest(saved.bookingId);return}
   }catch(err){console.warn("Could not restore session:",err.message);state.bookingId=null}

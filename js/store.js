@@ -13,7 +13,7 @@ function must({data,error}){if(error)throw new Error(error.message);return data}
 
 const mapProperty=r=>({
   id:r.id,ownerId:r.owner_id,name:r.name,address:r.address,legalName:r.legal_name,defaultLang:r.default_lang,timezone:r.timezone,
-  plan:r.plan,signId:r.sign_id,info:r.info,sections:r.sections,notes:r.notes||[],content:r.content||{},theme:r.theme,airbnb:r.airbnb,createdAt:r.created_at,
+  coverUrl:r.cover_url||"",signId:r.sign_id,info:r.info,sections:r.sections,notes:r.notes||[],content:r.content||{},theme:r.theme,airbnb:r.airbnb,createdAt:r.created_at,
   secret:{doorCode:r.property_secrets?.door_code||""},
   verification:r.property_verifications?{ownership:r.property_verifications.ownership,checkedAt:r.property_verifications.checked_at,source:r.property_verifications.source,
     doc:r.property_verifications.doc_name?{name:r.property_verifications.doc_name,size:r.property_verifications.doc_size,uploadedAt:r.property_verifications.uploaded_at}:null,
@@ -22,7 +22,20 @@ const mapProperty=r=>({
 const mapBooking=r=>({id:r.id,propertyId:r.property_id,code:r.code,label:r.label,checkIn:r.check_in,checkOut:r.check_out,status:r.status,guest:r.guest,createdAt:r.created_at});
 const mapMessage=r=>({id:r.id,bookingId:r.booking_id,from:r.sender,text:r.body,at:r.created_at,readByOwner:r.read_by_owner});
 const mapNotif=r=>({id:r.id,text:r.text,kind:r.kind,params:r.params||{},pid:r.property_id,bid:r.booking_id,at:r.created_at,read:r.read,email:r.email});
-const PROP_COLS={name:"name",defaultLang:"default_lang",info:"info",sections:"sections",notes:"notes",content:"content",theme:"theme",airbnb:"airbnb"};
+const PROP_COLS={name:"name",defaultLang:"default_lang",info:"info",sections:"sections",notes:"notes",content:"content",theme:"theme",airbnb:"airbnb",coverUrl:"cover_url"};
+const PHOTO_BUCKET="property-photos";
+
+/* Phone photos are often 4–8 MB; scale to at most 1600 px and re-encode as JPEG before upload. */
+async function shrinkImage(file,max=1600){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("bad_type");
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  if(scale===1&&file.size<=1.5e6)return file;
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(new File([b],"cover.jpg",{type:"image/jpeg"})):rej(new Error("bad_type")),"image/jpeg",0.85));
+}
+const photoPath=url=>url&&url.split(`/${PHOTO_BUCKET}/`)[1];
 
 const store={
   /* ---------- host auth ---------- */
@@ -34,21 +47,41 @@ const store={
 
   /* ---------- host data ---------- */
   async loadOwner(){
-    const [prof,props,books,msgs,notifs]=await Promise.all([
+    const [prof,props,books,msgs,notifs,reqs]=await Promise.all([
       sbHost.from("profiles").select("*").single(),
       sbHost.from("properties").select("*,property_secrets(door_code),property_verifications(*)").order("created_at"),
       sbHost.from("bookings").select("*"),
       sbHost.from("messages").select("*").order("created_at"),
-      sbHost.from("notifications").select("*").order("created_at",{ascending:false}).limit(50)
+      sbHost.from("notifications").select("*").order("created_at",{ascending:false}).limit(50),
+      sbHost.from("plan_requests").select("status").eq("status","open").limit(1)
     ]);
     const p=must(prof);
-    db={profile:{id:p.id,email:p.email,name:p.name,prefs:{email:p.email_notifications,lang:p.lang}},
+    db={profile:{id:p.id,email:p.email,name:p.name,plan:p.plan==="pro"?"pro":"basic",upgradePending:must(reqs).length>0,prefs:{email:p.email_notifications,lang:p.lang}},
       properties:Object.fromEntries(must(props).map(r=>[r.id,mapProperty(r)])),
       bookings:Object.fromEntries(must(books).map(r=>[r.id,mapBooking(r)])),
       messages:must(msgs).map(mapMessage),
       notifications:must(notifs).map(mapNotif)};
   },
   owner:()=>db.profile,
+  isPro:()=>db.profile?.plan==="pro",
+  canAddProperty:()=>db.profile?.plan==="pro"||Object.keys(db.properties).length<1,
+  async requestUpgrade(){must(await sbHost.rpc("request_upgrade"));db.profile.upgradePending=true},
+  async uploadCover(pid,file){
+    const img=await shrinkImage(file);
+    const ext={"image/png":"png","image/webp":"webp"}[img.type]||"jpg";
+    const path=`${db.profile.id}/${pid}/cover-${Date.now()}.${ext}`;
+    must(await sbHost.storage.from(PHOTO_BUCKET).upload(path,img,{contentType:img.type,upsert:false}));
+    const url=sbHost.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+    const old=db.properties[pid].coverUrl;
+    await store.updateProperty(pid,{coverUrl:url});
+    if(old)sbHost.storage.from(PHOTO_BUCKET).remove([photoPath(old)]).then(()=>{});
+  },
+  async removeCover(pid){
+    const old=db.properties[pid].coverUrl;
+    await store.updateProperty(pid,{coverUrl:null});
+    db.properties[pid].coverUrl="";
+    if(old)sbHost.storage.from(PHOTO_BUCKET).remove([photoPath(old)]).then(()=>{});
+  },
   async setOwnerPref(k,v){
     const col={email:"email_notifications",lang:"lang"}[k];if(!col)return;
     must(await sbHost.from("profiles").update({[col]:v}).eq("id",db.profile.id));db.profile.prefs[k]=v;

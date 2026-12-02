@@ -15,7 +15,7 @@ A guest page for short-term rentals plus a dashboard for hosts, backed by Supaba
 ## Setup
 
 1. Create a free project at supabase.com.
-2. In **SQL Editor**, run the files in `supabase/migrations/` in order (`0001` … `0005`). Replace the project URL and anon key inside `0004` first. See `HANDOFF.md` section 5.
+2. In **SQL Editor**, run the files in `supabase/migrations/` in order (`0001` … `0006`). Replace the project URL and anon key inside `0004` first. See `HANDOFF.md` section 5.
 3. In **Authentication → Sign In / Providers**, turn on **Allow anonymous sign-ins** (guests use an anonymous session tied to their booking code). Email sign-in is on by default.
 4. In **Authentication → URL Configuration**, set the Site URL to where you host the app and add `http://localhost:8765` to the redirect URLs for local testing.
 5. Copy the project URL and the **anon public** key from **Project Settings → API** into `js/config.js`.

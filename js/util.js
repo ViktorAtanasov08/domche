@@ -15,6 +15,10 @@ function baseUrl(){return location.href.split(/[?#]/)[0]}
 function bookingLink(code){return baseUrl()+"?b="+encodeURIComponent(code)}
 
 const ICON={
+  logo:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4a2f1d"/><path d="M13 31 32 15l19 16" fill="none" stroke="#e2bd6c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 30v17a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V30" fill="none" stroke="#e2bd6c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.2 38.4a9.6 9.6 0 0 1 13.6 0" fill="none" stroke="#e2bd6c" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="43.6" r="3.1" fill="#e2bd6c"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'

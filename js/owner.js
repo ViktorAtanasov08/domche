@@ -16,11 +16,11 @@ function notifText(n){
 
 function tabsHtml(p){
   const u=store.unreadForProperty(p.id);
-  return OTABS.map(k=>`<button role="tab" aria-selected="${ostate.tab===k}" data-action="o-tab" data-tab="${k}">${HE("tab_"+k)}${k==="chat"&&u?` <span class="dot">${u}</span>`:""}</button>`).join("");
+  return OTABS.map(k=>`<button role="tab" aria-selected="${ostate.tab===k}" data-action="o-tab" data-tab="${k}">${HE("tab_"+k)}${k==="chat"&&u?` <span class="dot">${u}</span>`:""}${!store.isPro()&&(k==="notes"||k==="theme")?proTag():""}</button>`).join("");
 }
 
 function renderOwnerLogin(){
-  return `<div class="oapp narrow"><div class="otop"><span class="obrand">TapStay <span>${HE("brandHosts")}</span></span><div class="oright">${langPicker()}<button class="obtn sec sm" data-action="back-landing">${HE("back")}</button></div></div>
+  return `<div class="oapp narrow"><div class="otop"><span class="obrand">${ICON.logo}TapStay <span>${HE("brandHosts")}</span></span><div class="oright">${langPicker()}<button class="obtn sec sm" data-action="back-landing">${HE("back")}</button></div></div>
   <div class="card"><h1>${HE("loginH")}</h1><p class="muted">${HE("loginP")}</p>
     ${ostate.linkSent?`<div class="okbox" role="status"><p><b>${HE("checkMail")}</b></p><p>${HE("linkSentTo",{email:ostate.linkSent})}</p></div>
       <button class="obtn sec sm" data-action="o-login-again">${HE("otherEmail")}</button>`
@@ -44,31 +44,68 @@ function renderOwnerTop(){
         <label class="chk"><input type="checkbox" id="o-email-pref"${owner?.prefs?.email?" checked":""}> ${HE("emailTo",{email})}</label>
         <p class="muted small">${HE("emailNote")}</p>
       </div></div>`:"";
-  return `<div class="otop" id="otop"><button class="obrand" data-action="o-list">TapStay <span>${HE("brandHost")}</span></button>
-    <div class="oright">${langPicker()}<div class="bellwrap"><button class="obtn sec sm bell" data-action="o-bell" aria-expanded="${ostate.bellOpen}" aria-label="${HE("notifs")}${n?", "+HE("newCount",{n}):""}">${ICON.bell}${n?`<span class="dot">${n}</span>`:""}</button>${panel}</div>
+  return `<div class="otop" id="otop"><button class="obrand" data-action="o-list">${ICON.logo}TapStay <span>${HE("brandHost")}</span></button>
+    <div class="oright"><button class="obtn sec sm" data-action="o-plans">${HE("plan",{p:store.isPro()?"Pro":"Basic"})}</button>${langPicker()}<div class="bellwrap"><button class="obtn sec sm bell" data-action="o-bell" aria-expanded="${ostate.bellOpen}" aria-label="${HE("notifs")}${n?", "+HE("newCount",{n}):""}">${ICON.bell}${n?`<span class="dot">${n}</span>`:""}</button>${panel}</div>
     <span class="muted small hide-sm">${esc(email)}</span><button class="obtn sec sm" data-action="o-logout">${HE("logout")}</button></div></div>`;
 }
 
 function renderOwner(){
   let body="";
   if(ostate.view==="add") body=renderAddProperty();
+  else if(ostate.view==="plans") body=renderPlans();
   else if(ostate.view==="property"&&store.property(ostate.pid)) body=renderPropertyView(store.property(ostate.pid));
   else {ostate.view="list";body=renderPropertyList()}
   return `<div class="oapp">${renderOwnerTop()}${body}</div>`;
 }
 
+const PRO_SECTIONS=new Set(["arrive","appl","notes","where","rules","tips"]);
+const proTag=()=>` <span class="tag-pro">${HE("proTag")}</span>`;
+
+function coverHtml(p,cls){
+  return p.coverUrl
+    ?`<img class="${cls}" src="${esc(p.coverUrl)}" alt="" loading="lazy">`
+    :`<span class="${cls} cover-ph" aria-hidden="true">${esc(([...(p.name||"").trim()][0]||"").toUpperCase())}</span>`;
+}
+
 function renderPropertyList(){
-  const props=store.propertiesOf();
-  return `<div class="ch"><h1>${HE("myProps")}</h1><span class="muted">${HE("propCount",{n:props.length})}</span></div>
-  <div class="grid">${props.map(p=>{
+  const props=store.propertiesOf(),n=props.length;
+  const cards=props.map((p,i)=>{
     const nb=store.bookingsOf(p.id).length,u=store.unreadForProperty(p.id);
-    return `<button class="pcard" data-action="o-open" data-pid="${esc(p.id)}"><b>${esc(p.name)}</b><span class="muted">${esc(p.address)}</span>${ownBadge(p)}
-      <span class="muted small">${HE("bookingsCount",{n:nb})} · ${HE("plan",{p:p.plan==="basic"?"Basic":"Pro"})}${u?` · <b class="ucount">${HE("unread",{n:u})}</b>`:""}</span></button>`;
-  }).join("")}
-  <button class="pcard add" data-action="o-add"><b>${HE("addProp")}</b><span class="muted">${HE("addPropSub")}</span></button></div>`;
+    return `<button class="ccard" data-action="o-open" data-pid="${esc(p.id)}" aria-label="${esc(p.name)}, ${HE("slideOf",{i:i+1,n})}">${coverHtml(p,"ccover")}
+      <span class="cbody"><b>${esc(p.name)}</b><span class="muted small">${esc(p.address)}</span>${ownBadge(p)}
+      <span class="muted small">${HE("bookingsCount",{n:nb})}${u?` · <b class="ucount">${HE("unread",{n:u})}</b>`:""}</span></span></button>`;
+  }).join("");
+  const add=store.canAddProperty()
+    ?`<button class="ccard add" data-action="o-add"><span class="ccover cover-ph add-ph" aria-hidden="true">+</span><span class="cbody"><b>${HE("addProp")}</b><span class="muted small">${HE("addPropSub")}</span></span></button>`
+    :`<button class="ccard add" data-action="o-plans"><span class="ccover cover-ph add-ph" aria-hidden="true">${ICON.lock}</span><span class="cbody"><b>${HE("addProp")}</b><span class="muted small">${HE("limitReached")}</span></span></button>`;
+  return `<div class="ch"><h1>${HE("myProps")}</h1><div class="row-gap"><span class="muted">${HE("propCount",{n})}</span>
+      <button class="obtn sec sm cnav" data-action="c-prev" aria-label="${HE("prev")}" aria-controls="ctrack">${ICON.prev}</button>
+      <button class="obtn sec sm cnav" data-action="c-next" aria-label="${HE("next")}" aria-controls="ctrack">${ICON.next}</button></div></div>
+  <div class="carousel"><div class="ctrack" id="ctrack" tabindex="0" role="region" aria-label="${HE("myProps")}">${cards}${add}</div>
+    <p class="muted small cpos" id="cpos" aria-live="polite">${n?HE("slideOf",{i:1,n}):""}</p></div>`;
+}
+
+function renderPlans(){
+  const pro=store.isPro(),pending=store.owner()?.upgradePending;
+  const li=k=>`<li>${ICON.check}<span>${HE(k)}</span></li>`;
+  const yours=`<span class="badge b-ok">${HE("planYour")}</span>`;
+  return `<div><button class="obtn sec sm" data-action="o-list">${HE("allProps")}</button></div>
+  <h1>${HE("plansH")}</h1>
+  <div class="plans">
+    <div class="card plan${pro?"":" current"}"><div class="ch"><h2>Basic</h2>${pro?"":yours}</div>
+      <p class="price">${HE("planFree")}</p>
+      <ul class="feat">${["f_props1","f_wifi","f_chat","f_codes","f_langs","f_cover"].map(li).join("")}</ul></div>
+    <div class="card plan${pro?" current":""}"><div class="ch"><h2>Pro</h2>${pro?yours:""}</div>
+      <p class="price">Basic +</p>
+      <ul class="feat">${["f_propsMany","f_arrival","f_sections","f_theme"].map(li).join("")}</ul>
+      ${pro?"":pending?`<p class="okbox" role="status">${HE("upgradeSent")}</p>`:`<button class="obtn" data-action="o-upgrade">${HE("upgradeBtn")}</button>`}
+      ${pro?"":`<p class="muted small">${HE("upgradeNoBilling")}</p>`}</div>
+  </div>`;
 }
 
 function renderAddProperty(){
+  if(!store.canAddProperty())return `<div><button class="obtn sec sm" data-action="o-list">${HE("allProps")}</button></div>
+  <div class="card" style="max-width:640px"><h1>${HE("addH")}</h1><p>${HE("limitReached")}</p><button class="obtn" data-action="o-plans">${HE("seePlans")}</button></div>`;
   return `<div><button class="obtn sec sm" data-action="o-list">${HE("allProps")}</button></div>
   <div class="card" style="max-width:640px"><h1>${HE("addH")}</h1>
     <p class="muted">${HE("addP")}</p>
@@ -85,7 +122,7 @@ function renderAddProperty(){
 
 function renderPropertyView(p){
   return `<div><button class="obtn sec sm" data-action="o-list">${HE("allProps")}</button></div>
-  <div class="phead"><div><h1>${esc(p.name)}</h1><p class="muted">${esc(p.address)}</p></div><div class="row-gap">${ownBadge(p)}<button class="obtn sec" data-action="o-preview">${HE("viewAsGuest")}</button></div></div>
+  <div class="phead"><div class="row-gap">${coverHtml(p,"pcover")}<div><h1>${esc(p.name)}</h1><p class="muted">${esc(p.address)}</p></div></div><div class="row-gap">${ownBadge(p)}<button class="obtn sec" data-action="o-preview">${HE("viewAsGuest")}</button></div></div>
   <div class="tabs" role="tablist" id="otabs">${tabsHtml(p)}</div>
   <div id="otab">${renderTab(p)}</div>`;
 }
@@ -187,7 +224,11 @@ function refreshOwnerChat(){
 }
 
 /* ---------- notes ---------- */
+function lockedCard(){
+  return `<div class="card lock">${ICON.lock}<p>${HE("proLocked")}</p><button class="obtn" data-action="o-plans">${HE("seePlans")}</button></div>`;
+}
 function tabNotes(p){
+  if(!store.isPro())return lockedCard();
   const edit=ostate.noteEdit&&p.notes.find(n=>n.id===ostate.noteEdit);
   return `<div class="cols2"><div class="card"><h2>${HE(edit?"editNote":"newNote")}</h2>
     <p class="muted">${HE("notesP")}</p>
@@ -206,10 +247,18 @@ function tabCustomize(p){
   const langs=Object.keys(p.content),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang,c=p.content[cl]||{},i=p.info;
   const langName=code=>(LANGS.find(l=>l[0]===code)||[code,code])[1];
   return `<div class="cols2"><div style="display:grid;gap:16px">
-    <div class="card"><div class="ch"><h2>${HE("planH")}</h2><span class="badge b-mute">${p.plan==="basic"?"Basic":"Pro"}</span></div>
-      <p class="muted small">${HE("planP")}</p></div>
+    <div class="card"><h2>${HE("cover")}</h2>
+      ${p.coverUrl?`<img class="cover-prev" src="${esc(p.coverUrl)}" alt="">`:""}
+      <form id="o-cover-form" class="ofrm">
+        <label>${HE("coverUpload")}<input class="oin" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
+        <p class="muted small">${HE("coverHint")}</p><p class="err" id="cover-err" hidden></p>
+        <div class="row-gap"><button class="obtn"${ostate.busy?" disabled":""}>${HE(ostate.busy?"uploading":"coverUpload")}</button>${p.coverUrl?`<button type="button" class="obtn sec" data-action="o-cover-remove">${HE("coverRemove")}</button>`:""}</div>
+      </form></div>
+    <div class="card"><div class="ch"><h2>${HE("planH")}</h2><span class="badge ${store.isPro()?"b-ok":"b-mute"}">${store.isPro()?"Pro":"Basic"}</span></div>
+      <p class="muted small">${HE("planP")}</p><button class="obtn sec sm" data-action="o-plans">${HE("seePlans")}</button></div>
     <div class="card"><h2>${HE("sectionsH")}</h2><p class="muted">${HE("sectionsP")}</p>
-      ${SECTION_KEYS.map(k=>`<label class="chk"><input type="checkbox" data-sec="${k}"${p.sections[k]!==false?" checked":""}> ${HE("sec_"+k)}</label>`).join("")}</div>
+      ${SECTION_KEYS.map(k=>{const locked=!store.isPro()&&PRO_SECTIONS.has(k);
+        return `<label class="chk${locked?" locked":""}"><input type="checkbox" data-sec="${k}"${p.sections[k]!==false?" checked":""}${locked?" disabled":""}> ${HE("sec_"+k)}${locked?proTag():""}</label>`}).join("")}</div>
   </div>
   <div class="card"><h2>${HE("basicInfo")}</h2>
     <form id="o-info-form" class="ofrm">

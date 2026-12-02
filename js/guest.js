@@ -6,7 +6,7 @@ function langPicker(){
 }
 
 function renderLanding(){
-  return `<div class="wrap"><div class="gtop"><b class="brand">TapStay</b>${langPicker()}</div>
+  return `<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b>${langPicker()}</div>
   <main class="landing"><h1>${esc(L("tagline"))}</h1>
     <div class="choices">
       <button class="choice" data-action="choose-guest"><b>${esc(L("iAmGuest"))}</b><span>${esc(L("iAmGuestSub"))}</span></button>
@@ -51,9 +51,9 @@ function msgsHtml(bid,me,lang){
 }
 
 function renderGuestPage(p,b,preview){
-  if(!(preview&&!ed.hidden)) theme=sanitizeTheme(p.theme);
+  if(!(preview&&!ed.hidden)) theme=sanitizeTheme((p.plan||store.owner()?.plan)==="pro"?p.theme:null);
   applyTheme();
-  const {c,fallback}=contentFor(p,state.lang),i=p.info,pro=p.plan!=="basic",on=k=>p.sections?.[k]!==false,e=esc;
+  const {c,fallback}=contentFor(p,state.lang),i=p.info,pro=(p.plan||store.owner()?.plan)==="pro",on=k=>p.sections?.[k]!==false,e=esc;
   const verified=["matched","approved"].includes(p.verification?.ownership);
   const secs=[];
   const head=(lk,hk)=>`<div><div class="label">${e(L(lk))}</div><h2>${e(L(hk))}</h2></div>`;
@@ -101,11 +101,11 @@ function renderGuestPage(p,b,preview){
   const nav=pro?secs.filter(([k])=>NAV_KEYS.includes(k)):[];
   const top=preview
     ?`<div class="gtop"><div class="row-gap"><button class="linkbtn" data-action="back-dash">${HE("dashboard")}</button><button class="open-ed" id="open-ed" aria-expanded="false" aria-controls="ed"><i aria-hidden="true"></i>${HE("design")}</button></div>${langPicker()}</div>`
-    :`<div class="gtop"><b class="brand">TapStay</b><div class="row-gap">${langPicker()}<button class="linkbtn" data-action="leave">${e(L("leave"))}</button></div></div>`;
+    :`<div class="gtop"><b class="brand">${ICON.logo}TapStay</b><div class="row-gap">${langPicker()}<button class="linkbtn" data-action="leave">${e(L("leave"))}</button></div></div>`;
   const initial=([...(c.name||"").trim().split(/\s+/).pop()||""][0]||"").toUpperCase();
 
   return `<div class="wrap">${top}<main>
-    ${pro?`<div class="banner" role="img" aria-label="${e(c.photo||c.name)}">${c.photo?`<span>${e(c.photo)}</span>`:""}</div>`:""}
+    ${p.coverUrl?`<div class="banner cover"><img src="${e(p.coverUrl)}" alt="${e(c.photo||c.name)}"></div>`:pro?`<div class="banner" role="img" aria-label="${e(c.photo||c.name)}">${c.photo?`<span>${e(c.photo)}</span>`:""}</div>`:""}
     <header class="head">${pro?`<div class="logo" aria-hidden="true">${e(initial)}</div>`:""}<div><h1>${e(c.name)}</h1><p class="place">${e(c.place)}</p>${verified?`<span class="vbadge">${ICON.check}${e(L("verified"))}</span>`:""}</div></header>
     ${c.greet?`<p class="greet">${richEsc(c.greet)}</p>`:""}
     ${fallback?`<p class="hint" style="margin-top:8px">${e(L("hostLang"))}</p>`:""}

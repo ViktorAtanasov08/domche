@@ -57,12 +57,21 @@ Run locally: `python -m http.server 8765` in the repo root, open http://localhos
 
 ## 4. Current state of the live project (owner's Supabase project)
 
-- Project ref `xjqckusyprbyvbbgnxic` (region eu-west-1). Migrations 0001–0005 are applied. Edge function `notify-email` is deployed; secrets `MAIL_FROM` and `RESEND_API_KEY` are set.
+- Project ref `xjqckusyprbyvbbgnxic` (region eu-west-1). Migrations 0001–0006 are applied. Edge function `notify-email` is deployed; secrets `MAIL_FROM` and `RESEND_API_KEY` are set.
 - Auth: anonymous sign-ins ON, email sign-in ON, Site URL `http://localhost:8765`, custom SMTP = Resend (`smtp.resend.com:465`, user `resend`, sender `TapStay <onboarding@resend.dev>`), email rate limit 30/hour.
 - Data API is enabled; "auto-grant new tables" and "auto-RLS" were left OFF, which is why migration `0003` grants table privileges explicitly.
 - Contains test data (property "Test Seeblick", one booking, two chat messages).
 
 **You do not have access to that project by default.** Either the owner invites you in the Supabase dashboard (Organization → Team) and shares the Resend/GitHub access, or you create your own project (section 5).
+
+## 4b. Plans, cover photos and the property carousel (migration 0006)
+
+- **Basic (free):** 1 property, Wi‑Fi + QR, chat, booking codes/links, 12 languages, cover photo.
+- **Pro:** unlimited properties, arrival guide with time-locked door code, appliances/notes/where/rules/tips sections, custom theme.
+- Enforced server-side: `create_property` raises `plan_limit`; `guest_page` drops notes/theme/door-code flag for Basic owners; `door_code` returns null for Basic. The UI also locks Pro tabs and section toggles. Downgrading hides Pro content again but keeps existing properties.
+- Cover photos: public bucket `property-photos` (5 MB, jpeg/png/webp), path `<uid>/<propertyId>/…`; hosts can only write their own folder, and `cover_url` must point at that bucket (check constraint). The client shrinks large images to 1600 px.
+- Host home is a horizontal carousel (scroll-snap, prev/next buttons, arrow keys, "i of n" counter, RTL-aware). `_headers` allows images from the Supabase host.
+- Logo: `logo.svg` (wordmark) and `favicon.svg` (mark); the mark is also `ICON.logo` in `js/util.js`.
 
 ## 5. Setting up your own project
 
@@ -94,20 +103,27 @@ Tested (one browser tab as host, one as guest):
 - migration 0005: the `plan` column is no longer updatable by hosts (checked with `has_column_privilege`); 8 wrong booking codes in 15 minutes lock that guest session out, a correct code is refused while locked, and the message is translated
 - guest page, QR code, chat and Supabase calls all work with the `_headers` Content-Security-Policy applied (tested through a local server that applies the same headers); the 404 page returns a real 404
 
+Tested on 2 Dec 2026 with two host accounts (owner = Pro, `hostb.tapstay@example.com` = test Basic account) in separate browser origins:
+- login email sent through Resend to the owner address (delivery accepted); sign-in by one-time link; sign out
+- Host B sees none of Host A's properties, bookings, messages, profile or documents; cannot upload into A's photo folder, set A's cover, post in A's chat, read A's guest page or door code; cannot insert properties directly or set its own plan
+- Basic: second property refused by the database; Pro tabs/sections locked; upgrade request stored once; guest page shows cover + chat only, no notes/theme/door code
+- switched B to Pro by SQL: 3 more properties added, carousel 1→4 with buttons and keys, guest page shows notes/arrival, door code 4242 returned in the stay window; switched back to Basic: hidden again
+- cover upload, wrong-type error, cover removal; carousel and dashboard at 375 px and in Arabic (RTL), no sideways scroll
+- live chat guest → Host B → guest, with bell notification
+
 **Not tested yet — please test first:**
 - ownership document upload to storage and the mismatch / not-found paths
 - notes add/edit/delete, section toggles, saving a theme and a guest seeing it (against Supabase; all worked before the backend existed)
-- the read-only plan card in the host dashboard (checked only by rendering the function with sample data, not signed in)
 - saving the Airbnb link
 - manual booking-code entry with a valid code (invite-link entry works; typing a valid code by hand was not tried)
-- browser notification permission flow; phone layouts of the host dashboard; sign out / sign in persistence
+- browser notification permission flow; phone layouts of the property tabs (the list/carousel was checked)
 
 ## 7. Known gaps, risks and decisions for you
 
 **Before real users**
 1. **Rename** (see checklist) and get a **domain**; verify it in Resend and change the sender. `onboarding@resend.dev` only delivers to the Resend account owner's own address.
 2. **Rotate secrets that appeared in chat logs during development.** The Resend key was replaced once, but the replacement was also shown in chat: create one more and paste it straight into Edge Function Secrets (`RESEND_API_KEY`) and Authentication → SMTP Settings (password). The old `sb_secret_…` key was deleted. The legacy `service_role` JWT is still valid; cancelling it means rotating the JWT secret (Project Settings → JWT Keys), which also changes the anon key and signs everyone out. After that, update the anon key in `js/config.js` and inside `queue_notification_email()` (migration 0004) and re-test the notification email. The anon key is public by design.
-3. **Plan is locked** (migration 0005): hosts cannot change it. Change plans with SQL, `update public.properties set plan = 'basic' where id = '<property id>';`, or later from a billing webhook. New properties default to `pro` (table default).
+3. **Plans are per account** (migration 0006, `profiles.plan`, default `basic`). Hosts cannot change it themselves; "Request upgrade" adds a row to `plan_requests`. To switch someone: `update public.profiles set plan = 'pro' where email = '<email>'; update public.plan_requests set status = 'done' where status = 'open' and owner_id = (select id from public.profiles where email = '<email>');` (or `'basic'` to downgrade). Later a billing webhook should do this.
 4. **Privacy/GDPR:** the app stores guest name/email/phone and ownership documents. Needs a privacy policy, retention/deletion rules, data-processing agreements (Supabase, Resend). Region is Ireland.
 5. **Abuse protection:** wrong booking-code guesses are throttled per guest session (migration 0005: 8 misses in 15 minutes). An attacker can start new anonymous sessions, but Supabase limits anonymous sign-ins per IP and codes come from 31^6 combinations. Still open: captcha on anonymous sign-in (Authentication → Attack Protection) and an IP-level limit at your CDN.
 6. Host-written content is stored as free JSON (`content`, `notes`); size limits are not enforced in the database.
@@ -117,8 +133,8 @@ Tested (one browser tab as host, one as guest):
 - A reviewer UI for ownership documents (currently manual SQL).
 - Direct Airbnb account connection (no public API; link only).
 - Automatic translation of host-written text (guests currently see it in the host's language with a note).
-- Billing for Basic/Pro (Basic hides everything except Wi‑Fi, contact and chat).
-- Real photos (banner and step photos are placeholders); no image uploads for properties.
+- Billing for Basic/Pro. Plans are enforced in the database (see Plans section) but upgrades are switched on by hand.
+- Step photos are still placeholders (cover photos per property work).
 - Hosting: the app is static files and is ready to deploy (see section 10).
 - Automated tests. None exist.
 
@@ -127,7 +143,7 @@ Tested (one browser tab as host, one as guest):
 The product was renamed from the placeholder "lepni.me" to **TapStay**. Done: page titles, brand and footer text, browser-notification title, email subjects and footers, storage keys (`tapstay-*`), `window.TAPSTAY_CONFIG`, the Supabase SMTP sender name and the `MAIL_FROM` secret.
 
 Still to do:
-- **Domain:** not registered yet. `tapstay.com` is already taken (someone else owns it, so check who and what they do before committing to the name, including trademark searches in your target countries). On 21 Nov 2026 `tapstay.org` ($16) and `tapstay.net` ($19) were available; availability changes, so recheck at a registrar.
+- **Domain:** not registered yet. `tapstay.com` and `tapstay.app` are taken (check who owns them, and do trademark searches, before committing to the name). On 2 Dec 2026 `gettapstay.com` ($17), `tapstayhq.com` ($17), `tapstay.io` ($40), `tapstay.org` ($16) and `tapstay.net` ($19) were available; recheck at a registrar.
 - **Resend:** verify the chosen domain, then change `MAIL_FROM` and the SMTP sender email to an address on it.
 - The GitHub repo is now `ViktorAtanasov08/tapstay` (renamed from `lepni-me`; GitHub redirects the old URL).
 - The Supabase organization and project are still named `lepni-me`; this is cosmetic.

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 64" role="img" aria-label="TapStay">
+  <rect width="64" height="64" rx="15" fill="#4a2f1d"/>
+  <path d="M13 31 32 15l19 16" fill="none" stroke="#e2bd6c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 30v17a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V30" fill="none" stroke="#e2bd6c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.2 38.4a9.6 9.6 0 0 1 13.6 0" fill="none" stroke="#e2bd6c" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="32" cy="43.6" r="3.1" fill="#e2bd6c"/>
+  <text x="78" y="44" font-family="'Bricolage Grotesque','Segoe UI',Arial,sans-serif" font-size="36" font-weight="700" letter-spacing="-0.5"><tspan fill="#1d1a17">Tap</tspan><tspan fill="#a97c2c">Stay</tspan></text>
+</svg>
