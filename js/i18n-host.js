@@ -274,6 +274,6 @@ function H(k,p){
 /* Escaped string; {x} params passed in `html` are inserted as-is (caller has already escaped them). */
 const HE=(k,p,html)=>{
   let s=esc(HOST_I18N[state.lang]?.[k]??HOST_I18N.en[k]??k);
-  if(p)s=s.replace(/\{(\w+)\}/g,(_,x)=>html&&html[x]!=null?html[x]:esc(p[x]??""));
+  if(p||html)s=s.replace(/\{(\w+)\}/g,(_,x)=>html&&html[x]!=null?html[x]:esc(p?.[x]??""));
   return s;
 };

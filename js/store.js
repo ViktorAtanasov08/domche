@@ -1,7 +1,7 @@
 /* Supabase-backed store. Screens read from the in-memory cache `db`; loaders fill it and realtime keeps it fresh.
    Hosts and guests use separate auth sessions (storage keys) so one browser can run a host tab and a guest tab side by side. */
 const cfg=window.TAPSTAY_CONFIG||{};
-const backendReady=!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase);
+const backendReady=!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)&&!/YOUR[-_]/.test(cfg.supabaseUrl+cfg.supabaseAnonKey);
 const mkClient=(key,detect)=>window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{storageKey:key,detectSessionInUrl:detect,persistSession:true,autoRefreshToken:true}});
 const sbHost=backendReady?mkClient("tapstay-host",true):null;
 const sbGuest=backendReady?mkClient("tapstay-guest",false):null;
