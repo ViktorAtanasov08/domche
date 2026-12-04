@@ -33,7 +33,7 @@ grant execute on function public.request_upgrade() to authenticated;
 
 -- 3. Cover photos: public bucket, hosts write only inside <their uid>/<their property id>/.
 alter table public.properties add column if not exists cover_url text
-  check (cover_url is null or cover_url like 'https://xjqckusyprbyvbbgnxic.supabase.co/storage/v1/object/public/property-photos/%');
+  check (cover_url is null or cover_url like 'https://YOUR-PROJECT-REF.supabase.co/storage/v1/object/public/property-photos/%');
 grant update (cover_url) on public.properties to authenticated;
 
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)

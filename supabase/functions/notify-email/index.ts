@@ -3,7 +3,8 @@
 // Secrets: RESEND_API_KEY, MAIL_FROM (e.g. "TapStay <onboarding@resend.dev>").
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// TAPSTAY_SECRET_KEY is a new-style sb_secret_ key set as a function secret; the legacy service_role JWT is disabled.
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("TAPSTAY_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 type Lang = { subject: string; message: string; registered: string; footer: string };
 const T: Record<string, Lang> = {
