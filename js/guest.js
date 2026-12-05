@@ -6,16 +6,20 @@ function langPicker(){
 }
 
 function renderLanding(){
-  return `<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b>${langPicker()}</div>
-  <main class="landing"><h1>${esc(L("tagline"))}</h1>
+  return `${WATERMARK()}<div class="wrap home"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b>${langPicker()}</div>
+  <main class="landing hero"><h1 class="hero-h">${splitWords(L("tagline"))}</h1>
     <div class="choices">
-      <button class="choice" data-action="choose-guest"><b>${esc(L("iAmGuest"))}</b><span>${esc(L("iAmGuestSub"))}</span></button>
-      <button class="choice" data-action="choose-owner"><b>${esc(L("iAmOwner"))}</b><span>${esc(L("iAmOwnerSub"))}</span></button>
+      <button class="choice primary" data-action="choose-guest"><span class="ci">${ICON.key}</span><span class="ct"><b>${esc(L("iAmGuest"))}</b><span>${esc(L("iAmGuestSub"))}</span></span><span class="ca">${ICON.arrow}</span></button>
+      <button class="choice" data-action="choose-owner"><span class="ci">${ICON.host}</span><span class="ct"><b>${esc(L("iAmOwner"))}</b><span>${esc(L("iAmOwnerSub"))}</span></span><span class="ca">${ICON.arrow}</span></button>
     </div></main></div>`;
+}
+/* wraps each word so the headline can rise in word by word; plain text stays readable without JS */
+function splitWords(text){
+  return esc(text).split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w"><span>${w}</span></span>`).join("");
 }
 
 function renderGuestCode(){
-  return `<div class="wrap"><div class="gtop"><button class="linkbtn" data-action="back-landing">← ${esc(L("back"))}</button>${langPicker()}</div>
+  return `${WATERMARK()}<div class="wrap"><div class="gtop"><button class="linkbtn" data-action="back-landing">← ${esc(L("back"))}</button>${langPicker()}</div>
   <main class="landing"><h1>${esc(L("codeH"))}</h1><p class="place">${esc(L("codeP"))}</p>
     <form class="gform" id="f-code" novalidate>
       <label>${esc(L("codeLabel"))}<input id="code-in" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required value="${esc(state.code||"")}"${state.codeErr?' aria-invalid="true" aria-describedby="code-err"':""}></label>
@@ -26,7 +30,7 @@ function renderGuestCode(){
 
 function renderGuestDetails(b){
   const p=store.property(b.propertyId),{c}=contentFor(p,state.lang);
-  return `<div class="wrap"><div class="gtop"><button class="linkbtn" data-action="leave">← ${esc(L("back"))}</button>${langPicker()}</div>
+  return `${WATERMARK()}<div class="wrap"><div class="gtop"><button class="linkbtn" data-action="leave">← ${esc(L("back"))}</button>${langPicker()}</div>
   <main class="landing"><div><p class="label">${esc(c.name)}</p><h1>${esc(L("detailsH"))}</h1></div><p class="place">${esc(L("detailsP"))}</p>
     <form class="gform" id="f-details">
       <label>${esc(L("fullName"))}<input name="name" required maxlength="80" autocomplete="name"></label>
@@ -104,7 +108,7 @@ function renderGuestPage(p,b,preview){
     :`<div class="gtop"><b class="brand">${ICON.logo}TapStay</b><div class="row-gap">${langPicker()}<button class="linkbtn" data-action="leave">${e(L("leave"))}</button></div></div>`;
   const initial=([...(c.name||"").trim().split(/\s+/).pop()||""][0]||"").toUpperCase();
 
-  return `<div class="wrap">${top}<main>
+  return `${WATERMARK()}<div class="wrap">${top}<main>
     ${p.coverUrl?`<div class="banner cover"><img src="${e(p.coverUrl)}" alt="${e(c.photo||c.name)}"></div>`:pro?`<div class="banner" role="img" aria-label="${e(c.photo||c.name)}">${c.photo?`<span>${e(c.photo)}</span>`:""}</div>`:""}
     <header class="head">${pro?`<div class="logo" aria-hidden="true">${e(initial)}</div>`:""}<div><h1>${e(c.name)}</h1><p class="place">${e(c.place)}</p>${verified?`<span class="vbadge">${ICON.check}${e(L("verified"))}</span>`:""}</div></header>
     ${c.greet?`<p class="greet">${richEsc(c.greet)}</p>`:""}

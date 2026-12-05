@@ -4,7 +4,7 @@
 
 A guest page for short-term rentals plus a dashboard for hosts, backed by Supabase.
 
-**Tech stack:** JavaScript (vanilla), HTML/CSS, Supabase (PostgreSQL, Auth, Row Level Security, Realtime, Storage, Edge Functions in TypeScript), Resend for email, hosted on Cloudflare Workers.
+**Tech stack:** JavaScript (vanilla), HTML/CSS, GSAP + ScrollTrigger and Lenis for animation and smooth scrolling, Supabase (PostgreSQL, Auth, Row Level Security, Realtime, Storage, Edge Functions in TypeScript), Resend for email, hosted on Cloudflare Workers.
 
 **Guests** pick a language (12 languages), enter their booking code or open the host's link, fill in their details, and get the property page: Wi‑Fi with a QR join code, arrival steps, a door code that the server only releases during the stay, appliances, host notes, house rules, local tips, and a live chat with the host.
 

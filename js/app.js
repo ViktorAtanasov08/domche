@@ -40,6 +40,7 @@ function render(){
     default:state.view="landing";root.innerHTML=renderLanding();document.title="TapStay";
   }
   saveSession();
+  if(typeof motion!=="undefined")motion.afterRender();
 }
 function afterOwner(){
   const m=document.getElementById("o-msgs");if(m)m.scrollTop=m.scrollHeight;

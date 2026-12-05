@@ -20,7 +20,7 @@ function tabsHtml(p){
 }
 
 function renderOwnerLogin(){
-  return `<div class="oapp narrow"><div class="otop"><span class="obrand">${ICON.logo}TapStay <span>${HE("brandHosts")}</span></span><div class="oright">${langPicker()}<button class="obtn sec sm" data-action="back-landing">${HE("back")}</button></div></div>
+  return `${WATERMARK()}<div class="oapp narrow"><div class="otop"><span class="obrand">${ICON.logo}TapStay <span>${HE("brandHosts")}</span></span><div class="oright">${langPicker()}<button class="obtn sec sm" data-action="back-landing">${HE("back")}</button></div></div>
   <div class="card"><h1>${HE("loginH")}</h1><p class="muted">${HE("loginP")}</p>
     ${ostate.linkSent?`<div class="okbox" role="status"><p><b>${HE("checkMail")}</b></p><p>${HE("linkSentTo",{email:ostate.linkSent})}</p></div>
       <button class="obtn sec sm" data-action="o-login-again">${HE("otherEmail")}</button>`
@@ -55,7 +55,7 @@ function renderOwner(){
   else if(ostate.view==="plans") body=renderPlans();
   else if(ostate.view==="property"&&store.property(ostate.pid)) body=renderPropertyView(store.property(ostate.pid));
   else {ostate.view="list";body=renderPropertyList()}
-  return `<div class="oapp">${renderOwnerTop()}${body}</div>`;
+  return `${WATERMARK()}<div class="oapp">${renderOwnerTop()}${body}</div>`;
 }
 
 const PRO_SECTIONS=new Set(["arrive","appl","notes","where","rules","tips"]);
