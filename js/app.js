@@ -30,14 +30,14 @@ function render(){
   if(state.view!=="guest"&&state.view!=="preview"){theme=structuredClone(DEFAULT_THEME);applyTheme()}
 
   switch(state.view){
-    case "loading":root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b></div><p class="hint" style="padding-top:40px" role="status">…</p></div>`;return;
-    case "guest-code":root.innerHTML=renderGuestCode();document.title="TapStay";break;
-    case "guest-details":root.innerHTML=renderGuestDetails(b);document.title="TapStay";break;
-    case "guest":{const p=store.property(b.propertyId);root.innerHTML=renderGuestPage(p,b,false);afterGuestPage(p);document.title=contentFor(p,state.lang).c.name+" · TapStay";break}
+    case "loading":root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}Domche</b></div><p class="hint" style="padding-top:40px" role="status">…</p></div>`;return;
+    case "guest-code":root.innerHTML=renderGuestCode();document.title="Domche";break;
+    case "guest-details":root.innerHTML=renderGuestDetails(b);document.title="Domche";break;
+    case "guest":{const p=store.property(b.propertyId);root.innerHTML=renderGuestPage(p,b,false);afterGuestPage(p);document.title=contentFor(p,state.lang).c.name+" · Domche";break}
     case "preview":{const p=store.property(state.pid);root.innerHTML=renderGuestPage(p,null,true);afterGuestPage(p);document.title=H("preview")+" · "+p.name;if(state.editorOpen)toggleEditor(true);break}
-    case "owner-login":root.innerHTML=renderOwnerLogin();document.title=H("loginH")+" · TapStay";break;
-    case "owner":root.innerHTML=renderOwner();document.title=H("titleDash")+" · TapStay";afterOwner();break;
-    default:state.view="landing";root.innerHTML=renderLanding();document.title="TapStay";
+    case "owner-login":root.innerHTML=renderOwnerLogin();document.title=H("loginH")+" · Domche";break;
+    case "owner":root.innerHTML=renderOwner();document.title=H("titleDash")+" · Domche";afterOwner();break;
+    default:state.view="landing";root.innerHTML=renderLanding();document.title="Domche";
   }
   saveSession();
   if(typeof motion!=="undefined")motion.afterRender();
@@ -97,7 +97,7 @@ function onOwnerChange(kind,n){
   if(kind==="notification"&&n){
     const text=notifText(n);
     toast(text);
-    if("Notification" in window&&Notification.permission==="granted"){try{new Notification("TapStay",{body:text,tag:n.id})}catch(_){}}
+    if("Notification" in window&&Notification.permission==="granted"){try{new Notification("Domche",{body:text,tag:n.id})}catch(_){}}
   }
   if(state.view!=="owner")return;
   rerenderOwnerTop();
@@ -294,7 +294,7 @@ document.addEventListener("submit",async e=>{
 /* ---------- boot ---------- */
 async function boot(){
   if(!backendReady){
-    root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}TapStay</b></div><main class="landing"><h1>Backend not configured</h1><p class="place">Add your Supabase project URL and anon key to <code>js/config.js</code>. See README.md.</p></main></div>`;
+    root.innerHTML=`<div class="wrap"><div class="gtop"><b class="brand">${ICON.logo}Domche</b></div><main class="landing"><h1>Backend not configured</h1><p class="place">Add your Supabase project URL and anon key to <code>js/config.js</code>. See README.md.</p></main></div>`;
     return;
   }
   render();
