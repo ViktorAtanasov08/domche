@@ -26,7 +26,7 @@ const ICON={
   host:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>',
   arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 };
-/* the logo mark, scaled up as a faint backdrop on the entry screens */
+/* oversized outline of the logo, used as a faint page backdrop */
 const WATERMARK=()=>`<div class="wm" aria-hidden="true"><div class="wm-in"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="61" height="61" rx="15" stroke-width="1.2"/><path d="M13 31 32 15l19 16M19 30v17a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V30" stroke-width="3.2"/><path d="M25.2 38.4a9.6 9.6 0 0 1 13.6 0" stroke-width="2.6"/><circle cx="32" cy="43.6" r="2.6" fill="currentColor" stroke="none"/></svg></div></div>`;
 
 let toastTimer;

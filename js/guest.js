@@ -13,7 +13,7 @@ function renderLanding(){
       <button class="choice" data-action="choose-owner"><span class="ci">${ICON.host}</span><span class="ct"><b>${esc(L("iAmOwner"))}</b><span>${esc(L("iAmOwnerSub"))}</span></span><span class="ca">${ICON.arrow}</span></button>
     </div></main></div>`;
 }
-/* wraps each word so the headline can rise in word by word; plain text stays readable without JS */
+/* wraps each word so the headline can rise word by word */
 function splitWords(text){
   return esc(text).split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w"><span>${w}</span></span>`).join("");
 }
