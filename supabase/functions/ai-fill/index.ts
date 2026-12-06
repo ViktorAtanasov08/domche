@@ -1,7 +1,7 @@
 // Turns a host's own notes (pasted text, a PDF or a photo) into a draft guest page, or translates a page.
 // Nothing is saved here: the draft goes back to the dashboard, where the host checks and edits it.
 // The door code is never filled in by the AI; the host types it in.
-// Secrets: ANTHROPIC_API_KEY, TAPSTAY_SECRET_KEY.
+// Secret: ANTHROPIC_API_KEY.
 import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -62,8 +62,16 @@ The door or key-box code itself must never appear in any field. If the notes con
 const TRANSLATE_PROMPT = `Translate this guest page for a short-term rental into {LANG}. Keep the meaning, tone and structure exactly; translate every text field. Do not translate Wi-Fi names, phone numbers, addresses or brand names. Keep <b>…</b> tags in place. Keep each step's door value unchanged.`;
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY
-// TAPSTAY_SECRET_KEY is the sb_secret_ key also used by notify-email; the legacy anon and service_role keys are disabled.
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("TAPSTAY_SECRET_KEY")!, { auth: { persistSession: false } });
+// The project's sb_secret_ key: SUPABASE_SECRET_KEYS is provided to every function by Supabase
+// (a JSON map of key name to key); TAPSTAY_SECRET_KEY can override it. The legacy service_role JWT is disabled.
+function secretKey(): string {
+  const own = Deno.env.get("TAPSTAY_SECRET_KEY");
+  if (own) return own;
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS") ?? "";
+  try { const v = Object.values(JSON.parse(raw)).find((x) => typeof x === "string"); if (v) return v as string; } catch { /* not JSON */ }
+  return raw;
+}
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, secretKey(), { auth: { persistSession: false } });
 
 async function ask(system: string, content: Anthropic.Beta.BetaContentBlockParam[], schema: unknown) {
   const res = await client.beta.messages.create({

@@ -3,8 +3,16 @@
 // Secrets: RESEND_API_KEY, MAIL_FROM (e.g. "Domche <onboarding@resend.dev>").
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-// TAPSTAY_SECRET_KEY is a new-style sb_secret_ key set as a function secret; the legacy service_role JWT is disabled.
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("TAPSTAY_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// The project's sb_secret_ key: SUPABASE_SECRET_KEYS is provided to every function by Supabase
+// (a JSON map of key name to key); TAPSTAY_SECRET_KEY can override it. The legacy service_role JWT is disabled.
+function secretKey(): string {
+  const own = Deno.env.get("TAPSTAY_SECRET_KEY");
+  if (own) return own;
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS") ?? "";
+  try { const v = Object.values(JSON.parse(raw)).find((x) => typeof x === "string"); if (v) return v as string; } catch { /* not JSON */ }
+  return raw;
+}
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, secretKey());
 
 type Lang = { subject: string; message: string; registered: string; footer: string };
 const T: Record<string, Lang> = {
@@ -27,7 +35,8 @@ Deno.serve(async (req) => {
   const { id } = await req.json().catch(() => ({}));
   if (typeof id !== "string") return new Response("missing id", { status: 400 });
 
-  const { data: n } = await admin.from("notifications").select("id,owner_id,kind,params,text,email,emailed_at").eq("id", id).maybeSingle();
+  const { data: n, error } = await admin.from("notifications").select("id,owner_id,kind,params,text,email,emailed_at").eq("id", id).maybeSingle();
+  if (error) { console.error(error); return new Response("lookup failed", { status: 500 }); }
   if (!n || !n.email || n.emailed_at) return new Response("skipped");
 
   const { data: claimed } = await admin.from("notifications").update({ emailed_at: new Date().toISOString() }).eq("id", id).is("emailed_at", null).select("id");

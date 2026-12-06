@@ -38,7 +38,7 @@ New notifications (guest message, guest filled in details) are emailed to the ho
 
 1. Migration `0004_email_notifications.sql` adds a trigger that calls the edge function with just the notification id.
 2. Deploy `supabase/functions/notify-email`.
-3. In **Edge Functions → Secrets** set `RESEND_API_KEY`, `MAIL_FROM` (for example `Domche <onboarding@resend.dev>`) and `TAPSTAY_SECRET_KEY` (a secret `sb_secret_…` key from Project Settings → API Keys).
+3. In **Edge Functions → Secrets** set `RESEND_API_KEY`, `MAIL_FROM` (for example `Domche <onboarding@resend.dev>`). The function reads the project's secret key from `SUPABASE_SECRET_KEYS`, which Supabase provides automatically.
 
 The function loads the notification itself, sends it once (it marks `emailed_at`), and respects the host's email opt-out.
 
@@ -47,7 +47,7 @@ The function loads the notification itself, sends it once (it marks `emailed_at`
 In **Customize**, a host can paste their usual check-in message or house manual (or upload a PDF or photo of it). Claude sorts it into the page sections as a draft that the host checks and saves. The same function translates a saved page into all 12 languages. It never fills in the door code.
 
 1. Deploy `supabase/functions/ai-fill`.
-2. In **Edge Functions → Secrets** set `ANTHROPIC_API_KEY` (from the [Claude Console](https://console.anthropic.com)). It also uses `TAPSTAY_SECRET_KEY` from above.
+2. In **Edge Functions → Secrets** set `ANTHROPIC_API_KEY` (from the [Claude Console](https://console.anthropic.com)).
 
 Only signed-in hosts can call it. Until the key is set, the dashboard says AI isn't switched on.
 
