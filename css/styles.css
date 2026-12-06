@@ -462,3 +462,31 @@ body.owner .oin:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(
 .guide-h{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--ui-line);font-size:1rem;display:flex;gap:8px;align-items:center}
 .ai-draft{margin-bottom:12px}
 .tr-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--ui-line);display:grid;gap:6px;justify-items:start}
+
+/* ===== Printable QR card (A6, centred on the page, dashed edge to cut along) ===== */
+#print-card{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important}
+  body>*:not(#print-card){display:none!important}
+  #print-card{display:flex;align-items:center;justify-content:center;min-height:100vh;color:#1d1a17;font-family:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pc{width:105mm;height:148mm;box-sizing:border-box;padding:8mm 8mm 6mm;border:.3mm dashed #b9b2a8;display:flex;flex-direction:column;gap:5mm}
+  .pc-top{text-align:center;border-bottom:.4mm solid #e7e1d8;padding-bottom:3.5mm}
+  .pc-brand{display:inline-flex;align-items:center;gap:1.5mm;font-size:8pt;font-weight:700;letter-spacing:.04em;color:#4a2f1d}
+  .pc-brand svg{width:4mm;height:4mm}
+  .pc-top h1{margin:2mm 0 .5mm;font-family:"Young Serif",Georgia,serif;font-size:15pt;line-height:1.15;font-weight:400}
+  .pc-top p{margin:0;font-size:8pt;color:#6b645c}
+  .pc-row{display:grid;grid-template-columns:30mm 1fr;gap:4mm;align-items:center}
+  .pc-qr{width:30mm;height:30mm}
+  .pc-qr img,.pc-qr canvas{width:30mm!important;height:30mm!important;display:block}
+  .pc-txt{display:grid;gap:1.2mm;font-size:8pt;line-height:1.3}
+  .pc-txt b{font-size:10pt}
+  .pc-txt span,.pc-txt small{display:block}
+  .pc-txt small{font-weight:400;font-size:7pt;color:#6b645c}
+  .pc-txt p{margin:0}
+  .pc-txt dl{display:grid;grid-template-columns:auto 1fr;gap:.5mm 2mm;margin:0}
+  .pc-txt dt{color:#6b645c}
+  .pc-txt dd{margin:0;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  .pc-note{color:#6b645c}
+  .pc-foot{margin-top:auto;text-align:center;font-size:7pt;color:#6b645c}
+}

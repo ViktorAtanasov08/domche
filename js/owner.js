@@ -286,6 +286,8 @@ function tabCustomize(p){
         <p class="muted small">${HE("coverHint")}</p><p class="err" id="cover-err" hidden></p>
         <div class="row-gap"><button class="obtn"${ostate.busy?" disabled":""}>${HE(ostate.busy?"uploading":"coverUpload")}</button>${p.coverUrl?`<button type="button" class="obtn sec" data-action="o-cover-remove">${HE("coverRemove")}</button>`:""}</div>
       </form></div>
+    <div class="card"><h2>${HE("qr_h")}</h2><p class="muted">${HE("qr_p")}</p>
+      <div class="row-gap"><button class="obtn sec" data-action="o-print-card">${HE("qr_btn")}</button></div></div>
     <div class="card"><div class="ch"><h2>${HE("planH")}</h2><span class="badge ${store.isPro()?"b-ok":"b-mute"}">${store.isPro()?"Pro":"Basic"}</span></div>
       <p class="muted small">${HE("planP")}</p><button class="obtn sec sm" data-action="o-plans">${HE("seePlans")}</button></div>
     <div class="card"><h2>${HE("sectionsH")}</h2><p class="muted">${HE("sectionsP")}</p>
@@ -318,4 +320,28 @@ function tabCustomize(p){
     </form>
     <div class="tr-box"><button type="button" class="obtn sec sm" data-action="o-ai-translate"${ostate.ai?.busy||d?" disabled":""}>${HE(ostate.ai?.translating?"ai_trBusy":"ai_tr")}</button>
       <p class="muted small">${HE("ai_trP",{lang:langName(cl)})}</p></div></div></div>`;
+}
+
+/* ---------- printable QR card ---------- */
+/* One card for the apartment: a Wi‑Fi QR (phones join without typing) and a QR that opens the code screen.
+   Text is in the property's language, with English underneath when that's different. */
+function printQrCard(p){
+  if(!window.QRCode){toast(H("qr_noLib"));return}
+  const lang=p.defaultLang||"en",i=p.info||{},c=(p.content[lang]||p.content.en||{});
+  const two=k=>`<span>${esc(tr(lang,k))}</span>${lang!=="en"?`<small>${esc(tr("en",k))}</small>`:""}`;
+  document.getElementById("print-card")?.remove();
+  const el=document.createElement("div");
+  el.id="print-card";el.dir=RTL.has(lang)?"rtl":"ltr";
+  el.innerHTML=`<div class="pc">
+    <div class="pc-top"><span class="pc-brand">${ICON.logo}Domche</span><h1>${esc(c.name||p.name)}</h1>${c.place?`<p>${esc(c.place)}</p>`:""}</div>
+    ${i.ssid?`<div class="pc-row"><div class="pc-qr" id="pc-wifi"></div><div class="pc-txt"><b>${two("card_wifi")}</b>
+      <dl><dt>${esc(tr(lang,"ssid"))}</dt><dd>${esc(i.ssid)}</dd>${i.pass?`<dt>${esc(tr(lang,"pass"))}</dt><dd>${esc(i.pass)}</dd>`:""}</dl></div></div>`:""}
+    <div class="pc-row"><div class="pc-qr" id="pc-guide"></div><div class="pc-txt"><b>${two("card_guide")}</b><p>${two("card_guideP")}</p><p class="pc-note">${two("card_code")}</p></div></div>
+    <div class="pc-foot">${esc(tr(lang,"powered"))} <b>Domche</b></div></div>`;
+  document.body.appendChild(el);
+  const qr=(id,text)=>{const n=document.getElementById(id);if(n)new QRCode(n,{text,width:320,height:320,colorDark:"#1d1a17",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})};
+  if(i.ssid)qr("pc-wifi",`WIFI:T:${i.pass?"WPA":"nopass"};S:${wifiEsc(i.ssid)};${i.pass?`P:${wifiEsc(i.pass)};`:""};`);
+  qr("pc-guide",baseUrl()+"?guest");
+  addEventListener("afterprint",()=>el.remove(),{once:true});
+  setTimeout(()=>print(),250);
 }

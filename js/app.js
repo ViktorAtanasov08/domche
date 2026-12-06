@@ -165,6 +165,7 @@ document.addEventListener("click",async e=>{
     case "o-preview":state.editorOpen=false;go("preview",{pid:ostate.pid});break;
     case "o-copy":copyText(d.text,a,H("copied"),H("copyManual"),a.textContent);break;
     case "o-thread":ostate.thread=d.bid;render();break;
+    case "o-print-card":printQrCard(store.property(ostate.pid));break;
     case "o-ai-discard":if(ostate.ai)ostate.ai.draft=null;render();break;
     case "o-ai-translate":{
       const p=store.property(ostate.pid),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang;
@@ -334,7 +335,8 @@ async function boot(){
   if(saved)Object.assign(ostate,saved.o||{});
   const fromLoginLink=/access_token|error_description/.test(location.hash)||new URLSearchParams(location.search).has("code");
   const linkCode=new URLSearchParams(location.search).get("b");
-  if(fromLoginLink||linkCode)history.replaceState(null,"",baseUrl());
+  const toCode=new URLSearchParams(location.search).has("guest"); // from the printed QR card
+  if(fromLoginLink||linkCode||toCode)history.replaceState(null,"",baseUrl());
 
   try{
     if(linkCode){
@@ -353,7 +355,7 @@ async function boot(){
     }
     if(saved?.bookingId&&(saved.view==="guest"||saved.view==="guest-details")){await enterGuest(saved.bookingId);return}
   }catch(err){console.warn("Could not restore session:",err.message);state.bookingId=null}
-  if(state.view==="loading")go(saved?.view==="owner-login"?"owner-login":"landing");
+  if(state.view==="loading")go(toCode?"guest-code":saved?.view==="owner-login"?"owner-login":"landing",toCode?{code:"",codeErr:false}:undefined);
 }
 sbHost?.auth.onAuthStateChange((event,s)=>{
   if(event==="SIGNED_IN"&&s&&!s.user.is_anonymous&&state.view==="owner-login")enterOwner(s,{view:"list"}).catch(fail);
