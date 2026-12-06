@@ -491,3 +491,6 @@ body.owner .oin:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(
   .pc-foot{margin-top:auto;text-align:center;font-size:7pt;color:#6b645c}
 }
 .suggest-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 8px}
+.ofrm .chk.rem{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.ofrm .chk.rem>span{display:grid;gap:2px}
+.ofrm .chk.rem input{margin-top:3px}

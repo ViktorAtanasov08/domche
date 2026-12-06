@@ -306,7 +306,7 @@ document.addEventListener("submit",async e=>{
     case "o-info-form":{
       const p0=store.property(ostate.pid),cl=ostate.contentLang&&p0.content[ostate.contentLang]?ostate.contentLang:p0.defaultLang;
       await store.editProperty(ostate.pid,p=>{
-        Object.assign(p.info,{hostName:v("hostName"),phone:v("phone"),wa:digits(v("wa")),ssid:v("ssid"),pass:f.elements.pass.value,checkIn:v("checkIn"),checkOut:v("checkOut")});
+        Object.assign(p.info,{hostName:v("hostName"),phone:v("phone"),wa:digits(v("wa")),ssid:v("ssid"),pass:f.elements.pass.value,checkIn:v("checkIn"),checkOut:v("checkOut"),reminders:f.elements.reminders.checked});
         p.secret.doorCode=v("doorCode");
         const guide={};for(const k in GUIDE)guide[k]=GUIDE[k][1](f.elements[k].value);
         p.content[cl]={...(p.content[cl]||{}),name:v("name"),place:v("place"),greet:f.elements.greet.value.trim(),parkV:v("parkV"),...guide};

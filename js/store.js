@@ -165,7 +165,7 @@ const store={
     db.messages=must(msgs).map(mapMessage);
   },
   async registerGuest(bid,guest){
-    must(await sbGuest.rpc("register_guest",{p_booking:bid,p_name:guest.name,p_email:guest.email,p_phone:guest.phone,p_guests:guest.guests}));
+    must(await sbGuest.rpc("register_guest",{p_booking:bid,p_name:guest.name,p_email:guest.email,p_phone:guest.phone,p_guests:guest.guests,p_lang:state.lang}));
     await store.loadGuest(bid);
   },
   async doorCodeFor(bid){return must(await sbGuest.rpc("door_code",{p_booking:bid}))},

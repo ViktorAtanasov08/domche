@@ -51,6 +51,15 @@ In **Customize**, a host can paste their usual check-in message or house manual 
 
 Only signed-in hosts can call it. Until the key is set, the dashboard says AI isn't switched on.
 
+### Guest reminders
+
+A host can switch on automatic reminders for a property (**Property info**). Registered guests then get a message the evening before check-in (from 17:00, with the check-in time and a link to their page) and the morning of check-out (08:00–13:00, with the check-out time), in their own language and the property's time zone. Each reminder is posted in the chat and emailed to the guest, once.
+
+1. Run `supabase/migrations/0007_reminders.sql` with your project ref and publishable key in the cron job. It runs every hour at :05.
+2. Deploy `supabase/functions/send-reminders`. It uses the same `RESEND_API_KEY` and `MAIL_FROM` as notify-email. Optional: `SITE_URL` for the link.
+
+Emails to guests need a sending domain verified in Resend; the `onboarding@resend.dev` test sender only delivers to your own address. The chat reminders work either way.
+
 ### Reviewing ownership documents
 
 Uploaded documents are in the private `ownership-docs` storage bucket. After checking one, set `ownership` to `approved` or `rejected` (and `reviewed_at` to now) in the `property_verifications` table. Hosts cannot change this table themselves.

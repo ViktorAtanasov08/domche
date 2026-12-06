@@ -308,6 +308,7 @@ function tabCustomize(p){
         <label>${HE("checkOutBy")}<input class="oin" name="checkOut" type="time" value="${esc(i.checkOut)}"></label>
         <label>${HE("doorCode")}<input class="oin" name="doorCode" maxlength="20" autocomplete="off" value="${esc(p.secret.doorCode)}"></label>
       </div>
+      <label class="chk rem"><input type="checkbox" name="reminders"${p.info.reminders?" checked":""}> <span>${HE("remL")}<span class="muted small hint">${HE("remHint")}</span></span></label>
       <label>${HE("textsLang")}${langs.length>1?"":` <span class="muted small">(${esc(langName(cl))})</span>`}
         ${langs.length>1?`<select class="oin" id="o-content-lang">${langs.map(l=>`<option value="${l}"${l===cl?" selected":""}>${esc(langName(l))}</option>`).join("")}</select>`:""}</label>
       <label>${HE("listingName")}<input class="oin" name="name" required maxlength="80" value="${esc(c.name)}"></label>
