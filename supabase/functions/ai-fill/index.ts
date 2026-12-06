@@ -1,4 +1,5 @@
-// Turns a host's own notes (pasted text, a PDF or a photo) into a draft guest page, or translates a page.
+// Turns a host's own notes (pasted text, a PDF or a photo) into a draft guest page, translates a page,
+// or drafts a chat reply to a guest.
 // Nothing is saved here: the draft goes back to the dashboard, where the host checks and edits it.
 // The door code is never filled in by the AI; the host types it in.
 // Secret: ANTHROPIC_API_KEY.
@@ -58,6 +59,15 @@ Fields:
 - content.tips: local recommendations; kind is one word such as Food, Coffee, Beach, Shop, Sight.
 
 The door or key-box code itself must never appear in any field. If the notes contain it, write "the door code" in its place; the guest page shows the real code only during the stay.`;
+
+const REPLY_PROMPT = `You draft a chat reply for the host of a short-term rental. The host reads it, edits it and sends it.
+- Write in the language of the guest's most recent message.
+- Keep it short, warm and practical, like a good host texting: usually one to four sentences, no subject line, no sign-off unless the host's name is given.
+- Answer only from the property information and the conversation. If the answer isn't there, don't guess: write a short placeholder in [square brackets] for the host to fill in, such as [parking spot number].
+- The door code is not in your information. If the guest asks for it, say it appears on their guest page (Arrival section) during their stay.
+- Don't promise refunds, discounts, early check-in or late check-out unless the information says so; leave a [bracket] for the host instead.
+- Return only the reply text.`;
+const REPLY = obj({ reply: str });
 
 const TRANSLATE_PROMPT = `Translate this guest page for a short-term rental into {LANG}. Keep the meaning, tone and structure exactly; translate every text field. Do not translate Wi-Fi names, phone numbers, addresses or brand names. Keep <b>…</b> tags in place. Keep each step's door value unchanged.`;
 
@@ -160,6 +170,34 @@ Deno.serve(async (req) => {
       const content: Record<string, unknown> = {};
       results.forEach((r, k) => { if (r.status === "fulfilled") content[to[k]] = cleanContent(r.value); });
       return json({ content, failed: to.filter((_: string, k: number) => results[k].status !== "fulfilled") });
+    }
+
+    if (body.mode === "reply") {
+      if (typeof body.bookingId !== "string") return json({ error: "empty" }, 400);
+      const { data: b } = await admin.from("bookings")
+        .select("check_in,check_out,label,guest,properties(owner_id,name,default_lang,timezone,info,content,notes,sections)")
+        .eq("id", body.bookingId).maybeSingle();
+      const p: any = b?.properties;
+      if (!b || !p || p.owner_id !== user.id) return json({ error: "unauthorized" }, 401);
+      const { data: msgs } = await admin.from("messages").select("sender,body,created_at")
+        .eq("booking_id", body.bookingId).order("created_at", { ascending: false }).limit(30);
+      const thread = (msgs ?? []).reverse();
+      if (!thread.some((m) => m.sender === "guest")) return json({ error: "no_messages" }, 400);
+      const { pass: _pass, ...info } = p.info ?? {};
+      const facts = {
+        property: p.name, today: new Date().toLocaleDateString("en-CA", { timeZone: p.timezone || "UTC" }),
+        stay: { checkIn: b.check_in, checkOut: b.check_out, guestName: (b.guest as any)?.name ?? b.label ?? "" },
+        info: { ...info, wifiPassword: p.info?.pass ?? "" },
+        page: p.content?.[p.default_lang] ?? p.content?.en ?? {},
+        notes: p.notes ?? [],
+      };
+      const convo = thread.map((m) => `${m.sender === "guest" ? "Guest" : "Host"} (${m.created_at.slice(0, 16).replace("T", " ")}): ${m.body}`).join("\n");
+      const out = await ask(REPLY_PROMPT, [{ type: "text", text: `Property information:
+${JSON.stringify(facts)}
+
+Conversation:
+${convo}` }], REPLY);
+      return json({ reply: t(out.reply, 2000) });
     }
 
     return json({ error: "bad_mode" }, 400);

@@ -215,6 +215,7 @@ function tabChat(p){
   return `<div class="ochat"><div class="threads" id="threads">${threadsHtml(p)}</div>
     <div class="card"><div class="ch"><h2>${esc(b.guest?.name||b.label||H("guest"))}</h2><span class="muted small">${esc(fd(b.checkIn))} – ${esc(fd(b.checkOut))}</span></div>
       <div class="msgs" id="o-msgs" aria-live="polite">${msgsHtml(b.id,"owner",state.lang)}</div>
+      ${store.messages(b.id).some(m=>m.from==="guest")?`<div class="suggest-row"><button type="button" class="obtn sec sm" data-action="o-suggest"${ostate.suggesting?" disabled":""}>${HE(ostate.suggesting?"sug_busy":"sug_btn")}</button><span class="muted small">${HE("sug_note")}</span></div>`:""}
       <form class="chatform" id="o-chat-form"><textarea class="oin" id="o-chat-in" rows="1" maxlength="2000" required placeholder="${HE("replyPh")}" aria-label="${HE("replyLabel")}"></textarea><button class="obtn">${HE("send")}</button></form></div></div>`;
 }
 function refreshOwnerChat(){

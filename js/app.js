@@ -165,6 +165,17 @@ document.addEventListener("click",async e=>{
     case "o-preview":state.editorOpen=false;go("preview",{pid:ostate.pid});break;
     case "o-copy":copyText(d.text,a,H("copied"),H("copyManual"),a.textContent);break;
     case "o-thread":ostate.thread=d.bid;render();break;
+    case "o-suggest":{
+      if(!ostate.thread||ostate.suggesting)break;
+      const bid=ostate.thread;ostate.suggesting=true;a.disabled=true;a.textContent=H("sug_busy");
+      try{
+        const {reply}=await store.aiFill({mode:"reply",bookingId:bid});
+        const ta=document.getElementById("o-chat-in");
+        if(ta&&ostate.thread===bid&&reply){ta.value=reply;ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,240)+"px";ta.focus()}
+      }catch(x){toast(H(x.message==="not_configured"?"ai_errSetup":"ai_errFail"))}
+      finally{ostate.suggesting=false;const btn=document.querySelector('[data-action="o-suggest"]');if(btn){btn.disabled=false;btn.textContent=H("sug_btn")}}
+      break;
+    }
     case "o-print-card":printQrCard(store.property(ostate.pid));break;
     case "o-ai-discard":if(ostate.ai)ostate.ai.draft=null;render();break;
     case "o-ai-translate":{

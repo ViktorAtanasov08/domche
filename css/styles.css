@@ -490,3 +490,4 @@ body.owner .oin:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(
   .pc-note{color:#6b645c}
   .pc-foot{margin-top:auto;text-align:center;font-size:7pt;color:#6b645c}
 }
+.suggest-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 8px}
