@@ -42,6 +42,15 @@ New notifications (guest message, guest filled in details) are emailed to the ho
 
 The function loads the notification itself, sends it once (it marks `emailed_at`), and respects the host's email opt-out.
 
+### Fill a page with AI
+
+In **Customize**, a host can paste their usual check-in message or house manual (or upload a PDF or photo of it). Claude sorts it into the page sections as a draft that the host checks and saves. The same function translates a saved page into all 12 languages. It never fills in the door code.
+
+1. Deploy `supabase/functions/ai-fill`.
+2. In **Edge Functions → Secrets** set `ANTHROPIC_API_KEY` (from the [Claude Console](https://console.anthropic.com)). It also uses `TAPSTAY_SECRET_KEY` from above.
+
+Only signed-in hosts can call it. Until the key is set, the dashboard says AI isn't switched on.
+
 ### Reviewing ownership documents
 
 Uploaded documents are in the private `ownership-docs` storage bucket. After checking one, set `ownership` to `approved` or `rejected` (and `reviewed_at` to now) in the `property_verifications` table. Hosts cannot change this table themselves.

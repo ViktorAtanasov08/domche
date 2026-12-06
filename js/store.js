@@ -108,6 +108,12 @@ const store={
     for(const k of [...Object.keys(PROP_COLS),"secret"])if(JSON.stringify(copy[k])!==JSON.stringify(before[k]))patch[k]=copy[k];
     await store.updateProperty(id,patch);
   },
+  /* Asks the ai-fill function for a draft page or translations. Throws Error(code), e.g. "not_configured". */
+  async aiFill(body){
+    const {data,error}=await sbHost.functions.invoke("ai-fill",{body});
+    if(error){const j=await error.context?.json?.().catch(()=>null);throw new Error(j?.error||"ai_failed")}
+    return data;
+  },
   async uploadOwnershipDoc(pid,file){
     const uid=(await sbHost.auth.getUser()).data.user.id;
     const path=`${uid}/${pid}/${Date.now()}-${file.name.replace(/[^\w.-]+/g,"_").slice(-80)}`;

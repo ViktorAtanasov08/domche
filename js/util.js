@@ -44,3 +44,5 @@ function copyText(text,btn,okLabel,failLabel,resetLabel,selectEl){
   };
   try{navigator.clipboard.writeText(text).then(ok,fail)}catch(_){fail()}
 }
+/* File contents as base64, without the "data:...;base64," prefix. */
+const fileBase64=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(file)});

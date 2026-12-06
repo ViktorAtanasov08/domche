@@ -1,7 +1,7 @@
 // Turns a host's own notes (pasted text, a PDF or a photo) into a draft guest page, or translates a page.
 // Nothing is saved here: the draft goes back to the dashboard, where the host checks and edits it.
 // The door code is never filled in by the AI; the host types it in.
-// Secret: ANTHROPIC_API_KEY.
+// Secrets: ANTHROPIC_API_KEY, TAPSTAY_SECRET_KEY.
 import Anthropic from "npm:@anthropic-ai/sdk@1.17.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -48,7 +48,7 @@ Fields:
 - info.ssid, info.pass: Wi-Fi network name and password exactly as written.
 - info.checkIn, info.checkOut: times as 24-hour "HH:MM", or "".
 - content.name: a short listing name. content.place: area and city.
-- content.greet: one or two welcoming sentences. **double asterisks** may mark one key phrase in bold.
+- content.greet: one or two welcoming sentences. <b>…</b> may mark one key phrase in bold; no other markup.
 - content.parkV: one line about parking.
 - content.steps: how to get in, in order, one short step each. Set door=true on the step where the guest uses the door or key-box code.
 - content.appl: appliances with how-to steps (washing machine, AC, TV, oven...).
@@ -59,9 +59,11 @@ Fields:
 
 The door or key-box code itself must never appear in any field. If the notes contain it, write "the door code" in its place; the guest page shows the real code only during the stay.`;
 
-const TRANSLATE_PROMPT = `Translate this guest page for a short-term rental into {LANG}. Keep the meaning, tone and structure exactly; translate every text field. Do not translate Wi-Fi names, phone numbers, addresses or brand names. Keep **double asterisks** in place. Keep each step's door value unchanged.`;
+const TRANSLATE_PROMPT = `Translate this guest page for a short-term rental into {LANG}. Keep the meaning, tone and structure exactly; translate every text field. Do not translate Wi-Fi names, phone numbers, addresses or brand names. Keep <b>…</b> tags in place. Keep each step's door value unchanged.`;
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY
+// TAPSTAY_SECRET_KEY is the sb_secret_ key also used by notify-email; the legacy anon and service_role keys are disabled.
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("TAPSTAY_SECRET_KEY")!, { auth: { persistSession: false } });
 
 async function ask(system: string, content: Anthropic.Beta.BetaContentBlockParam[], schema: unknown) {
   const res = await client.beta.messages.create({
@@ -85,7 +87,7 @@ const list = <T>(v: unknown, n: number, f: (x: any) => T | null): T[] =>
   Array.isArray(v) ? v.slice(0, n).map(f).filter((x): x is T => x !== null) : [];
 function cleanContent(c: any) {
   return {
-    name: t(c?.name, 80), place: t(c?.place, 120), greet: t(c?.greet, 500), parkV: t(c?.parkV, 160),
+    name: t(c?.name, 80), place: t(c?.place, 120), greet: t(c?.greet, 500).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"), parkV: t(c?.parkV, 160),
     steps: list(c?.steps, 12, (s) => (t(s?.text, 300) ? { text: t(s.text, 300), ...(s.door ? { door: true } : {}) } : null)),
     appl: list(c?.appl, 12, (a) => (t(a?.name, 60) ? [t(a.name, 60), list(a.steps, 10, (x) => t(x, 200) || null)] : null)),
     where: list(c?.where, 20, (w) => (t(w?.item, 60) ? [t(w.item, 60), t(w.place, 160)] : null)),
@@ -109,15 +111,14 @@ const toModel = (c: any) => ({
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "not_configured" }, 503);
 
-  // Only signed-in hosts (users with a profile row) may use this.
-  const auth = req.headers.get("Authorization") ?? "";
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return json({ error: "unauthorized" }, 401);
-  const { data: profile } = await sb.from("profiles").select("id").eq("id", user.id).maybeSingle();
+  // Only signed-in hosts (non-anonymous users with a profile row) may use this.
+  const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: { user } } = await admin.auth.getUser(jwt);
+  if (!user || user.is_anonymous) return json({ error: "unauthorized" }, 401);
+  const { data: profile } = await admin.from("profiles").select("id").eq("id", user.id).maybeSingle();
   if (!profile) return json({ error: "unauthorized" }, 401);
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "not_configured" }, 503);
 
   const body = await req.json().catch(() => ({}));
   try {

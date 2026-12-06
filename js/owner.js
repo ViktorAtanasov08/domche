@@ -243,10 +243,42 @@ function tabNotes(p){
 }
 
 /* ---------- customize ---------- */
+/* Guide sections are edited as plain text, one item per line ("Towels: bedroom wardrobe").
+   GUIDE[k] = [to text, from text]. In arrival steps, [code] marks where the door-code button goes. */
+const pair=line=>{const k=line.indexOf(":");return k<0?[line.trim(),""]:[line.slice(0,k).trim(),line.slice(k+1).trim()]};
+const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const GUIDE={
+  steps:[v=>(v||[]).map(s=>s.text+(s.door?" [code]":"")).join("\n"),s=>lines(s).map(l=>/\[code\]/i.test(l)?{text:l.replace(/\s*\[code\]\s*/gi," ").trim(),door:true}:{text:l})],
+  appl:[v=>(v||[]).map(a=>`${a[0]}: ${a[1].join("; ")}`).join("\n"),s=>lines(s).map(l=>{const [n,r]=pair(l);return [n,r.split(";").map(x=>x.trim()).filter(Boolean)]})],
+  where:[v=>(v||[]).map(w=>`${w[0]}: ${w[1]}`).join("\n"),s=>lines(s).map(pair)],
+  rules:[v=>(v||[]).join("\n"),lines],
+  sos:[v=>(v||[]).map(x=>`${x[0]}: ${x[1]}`).join("\n"),s=>lines(s).map(pair)],
+  tips:[v=>(v||[]).map(x=>x.join(" | ")).join("\n"),s=>lines(s).map(l=>{const [k,n,...d]=l.split("|").map(x=>x.trim());return n?[k,n,d.join(" | ")]:["",k,""]})]
+};
+/* AI draft values win where the draft has something; empty draft fields keep what's saved. */
+const filled=v=>Array.isArray(v)?v.length>0:!!v;
+const withDraft=(base,draft)=>{const o={...base};for(const k in draft||{})if(filled(draft[k]))o[k]=draft[k];return o};
+
+function aiCard(){
+  const a=ostate.ai||{};
+  return `<div class="card ai-card"><div class="ch"><h2>${HE("ai_h")}</h2><span class="badge b-mute">AI</span></div>
+    <p class="muted">${HE("ai_p")}</p>
+    <form id="o-ai-form" class="ofrm">
+      <textarea class="oin" name="text" rows="6" maxlength="20000" placeholder="${HE("ai_ph")}" aria-label="${HE("ai_h")}">${esc(a.text||"")}</textarea>
+      <label>${HE("ai_file")} <span class="muted small">${HE("optional")}</span><input class="oin" type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label>
+      <p class="err" id="ai-err"${a.err?"":" hidden"}>${a.err?HE(a.err):""}</p>
+      <div class="row-gap"><button class="obtn"${a.busy?" disabled":""}>${HE(a.busy?"ai_busy":"ai_go")}</button></div>
+      <p class="muted small">${HE("ai_note")}</p>
+    </form></div>`;
+}
+
 function tabCustomize(p){
-  const langs=Object.keys(p.content),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang,c=p.content[cl]||{},i=p.info;
+  const langs=Object.keys(p.content),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang;
+  const d=ostate.ai?.draft&&ostate.ai.pid===p.id&&ostate.ai.lang===cl?ostate.ai.draft:null;
+  const c=withDraft(p.content[cl]||{},d?.content),i=withDraft(p.info,d?.info);
   const langName=code=>(LANGS.find(l=>l[0]===code)||[code,code])[1];
-  return `<div class="cols2"><div style="display:grid;gap:16px">
+  const guide=k=>`<label>${HE("gd_"+k)}<span class="muted small hint">${HE("gdh_"+k)}</span><textarea class="oin" name="${k}" rows="${k==="steps"||k==="rules"?5:4}" maxlength="4000">${esc(GUIDE[k][0](c[k]))}</textarea></label>`;
+  return `${aiCard()}<div class="cols2"><div style="display:grid;gap:16px">
     <div class="card"><h2>${HE("cover")}</h2>
       ${p.coverUrl?`<img class="cover-prev" src="${esc(p.coverUrl)}" alt="">`:""}
       <form id="o-cover-form" class="ofrm">
@@ -261,6 +293,7 @@ function tabCustomize(p){
         return `<label class="chk${locked?" locked":""}"><input type="checkbox" data-sec="${k}"${p.sections[k]!==false?" checked":""}${locked?" disabled":""}> ${HE("sec_"+k)}${locked?proTag():""}</label>`}).join("")}</div>
   </div>
   <div class="card"><h2>${HE("basicInfo")}</h2>
+    ${d?`<div class="okbox ai-draft" role="status"><p><b>${HE("ai_doneH")}</b> ${HE("ai_done")}</p><div class="row-gap"><button class="obtn sec sm" data-action="o-ai-discard">${HE("ai_discard")}</button></div></div>`:""}
     <form id="o-info-form" class="ofrm">
       <div class="ofrm cols">
         <label>${HE("hostName")}<input class="oin" name="hostName" maxlength="40" value="${esc(i.hostName)}"></label>
@@ -278,6 +311,11 @@ function tabCustomize(p){
       <label>${HE("place")}<input class="oin" name="place" maxlength="120" value="${esc(c.place)}"></label>
       <label>${HE("greeting")} <span class="muted small">${HE("boldHint")}</span><textarea class="oin" name="greet" rows="3" maxlength="500">${esc(c.greet)}</textarea></label>
       <label>${HE("parking")}<input class="oin" name="parkV" maxlength="160" value="${esc(c.parkV)}"></label>
-      <div class="row-gap"><button class="obtn">${HE("save")}</button>${ostate.flash?`<span class="badge b-ok" role="status">${HE(ostate.flash)}</span>`:""}</div>
-    </form></div></div>`;
+      <h3 class="guide-h">${HE("guideH")}${store.isPro()?"":proTag()}</h3>
+      <p class="muted small">${HE(store.isPro()?"guideP":"guideBasic")}</p>
+      ${Object.keys(GUIDE).map(guide).join("")}
+      <div class="row-gap"><button class="obtn">${HE(d?"ai_save":"save")}</button>${ostate.flash?`<span class="badge b-ok" role="status">${HE(ostate.flash)}</span>`:""}</div>
+    </form>
+    <div class="tr-box"><button type="button" class="obtn sec sm" data-action="o-ai-translate"${ostate.ai?.busy||d?" disabled":""}>${HE(ostate.ai?.translating?"ai_trBusy":"ai_tr")}</button>
+      <p class="muted small">${HE("ai_trP",{lang:langName(cl)})}</p></div></div></div>`;
 }

@@ -1,5 +1,5 @@
 let state={view:"loading",lang:detectLang(),bookingId:null,ownerEmail:null,pid:null,code:"",codeErr:false,editorOpen:false};
-let ostate={view:"list",pid:null,tab:"overview",thread:null,bellOpen:false,checking:false,busy:false,linkSent:null,newRes:null,noteEdit:null,flash:"",contentLang:null};
+let ostate={view:"list",pid:null,tab:"overview",thread:null,bellOpen:false,checking:false,busy:false,linkSent:null,newRes:null,noteEdit:null,flash:"",contentLang:null,ai:null};
 let lastNotifAt="";
 const root=document.getElementById("root");
 
@@ -157,7 +157,7 @@ document.addEventListener("click",async e=>{
     case "o-upgrade":a.disabled=true;try{await store.requestUpgrade();toast(H("upgradeSent"))}finally{render()}break;
     case "o-cover-remove":a.disabled=true;try{await store.removeCover(ostate.pid)}finally{render()}break;
     case "c-prev":case "c-next":carouselStep(d.action==="c-next"?1:-1);break;
-    case "o-open":goOwner({view:"property",pid:d.pid,tab:"overview",newRes:null,noteEdit:null,contentLang:null});break;
+    case "o-open":goOwner({view:"property",pid:d.pid,tab:"overview",newRes:null,noteEdit:null,contentLang:null,ai:null});break;
     case "o-tab":
       if((d.tab==="theme")&&!store.isPro()){goOwner({view:"plans"});break}
       if(d.tab==="theme"){state.editorOpen=true;go("preview",{pid:ostate.pid});break}
@@ -165,6 +165,20 @@ document.addEventListener("click",async e=>{
     case "o-preview":state.editorOpen=false;go("preview",{pid:ostate.pid});break;
     case "o-copy":copyText(d.text,a,H("copied"),H("copyManual"),a.textContent);break;
     case "o-thread":ostate.thread=d.bid;render();break;
+    case "o-ai-discard":if(ostate.ai)ostate.ai.draft=null;render();break;
+    case "o-ai-translate":{
+      const p=store.property(ostate.pid),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang;
+      if(!confirm(H("ai_trConfirm")))break;
+      const ai=ostate.ai={pid:p.id,lang:cl,busy:true,translating:true,err:"",draft:null};render();
+      try{
+        const to=LANGS.map(l=>l[0]).filter(l=>l!==cl);
+        const r=await store.aiFill({mode:"translate",from:cl,to,content:p.content[cl]||{}});
+        await store.editProperty(p.id,q=>{for(const l in r.content)q.content[l]={...(q.content[l]||{}),...r.content[l]}});
+        toast(H(r.failed?.length?"ai_trSome":"ai_trDone",{n:Object.keys(r.content).length}));
+      }catch(x){toast(H(x.message==="not_configured"?"ai_errSetup":"ai_errFail"))}
+      finally{ai.busy=false;ai.translating=false;render()}
+      break;
+    }
     case "o-note-edit":ostate.noteEdit=d.id;render();break;
     case "o-note-cancel":ostate.noteEdit=null;render();break;
     case "o-note-del":
@@ -282,10 +296,28 @@ document.addEventListener("submit",async e=>{
       await store.editProperty(ostate.pid,p=>{
         Object.assign(p.info,{hostName:v("hostName"),phone:v("phone"),wa:digits(v("wa")),ssid:v("ssid"),pass:f.elements.pass.value,checkIn:v("checkIn"),checkOut:v("checkOut")});
         p.secret.doorCode=v("doorCode");
-        p.content[cl]={...(p.content[cl]||{}),name:v("name"),place:v("place"),greet:f.elements.greet.value.trim(),parkV:v("parkV")};
+        const guide={};for(const k in GUIDE)guide[k]=GUIDE[k][1](f.elements[k].value);
+        p.content[cl]={...(p.content[cl]||{}),name:v("name"),place:v("place"),greet:f.elements.greet.value.trim(),parkV:v("parkV"),...guide};
         if(cl===p.defaultLang)p.name=v("name");
       });
+      if(ostate.ai)ostate.ai.draft=null;
       ostate.flash="saved";render();return;
+    }
+    case "o-ai-form":{
+      const p=store.property(ostate.pid),cl=ostate.contentLang&&p.content[ostate.contentLang]?ostate.contentLang:p.defaultLang;
+      const text=f.elements.text.value.trim(),file=f.elements.file.files[0];
+      const ai=ostate.ai={pid:p.id,lang:cl,text,busy:false,err:"",draft:null};
+      const bad=file&&(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024);
+      if(bad||(!text&&!file)){ai.err=bad?"ai_errFile":"ai_errEmpty";render();return}
+      ai.busy=true;render();
+      try{
+        const body={mode:"extract",lang:cl,text};
+        if(file)body.file={type:file.type,data:await fileBase64(file)};
+        ai.draft=await store.aiFill(body);ostate.flash="";
+      }catch(x){ai.err=x.message==="not_configured"?"ai_errSetup":x.message==="refused"?"ai_errRefused":"ai_errFail"}
+      finally{ai.busy=false;render()}
+      if(ai.draft)document.getElementById("o-info-form")?.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
     }
   }
   }catch(err){if(btn)btn.disabled=false;fail(err)}
